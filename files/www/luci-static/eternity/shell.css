@@ -186,3 +186,24 @@ body:has(input[name="luci_password"]) #modal_overlay :is(input,button){border-ra
 }
 .et .et-search input:focus-visible{outline:none!important}
 @media(max-width:720px){.et-build{display:none}}
+/* Keep LuCI's own login form and failure messages. */
+body:has(input[name="luci_password"]) #modal_overlay:has(.modal.login){
+ display:flex;align-items:center;justify-content:center;padding:20px 0;box-sizing:border-box;overflow:auto
+}
+body:has(input[name="luci_password"]) #modal_overlay .modal{
+ margin:auto;top:auto;left:auto;position:relative;max-height:none;width:min(400px,92vw);padding:34px;transform:none
+}
+body:has(input[name="luci_password"]) #modal_overlay .modal :is(.cbi-value,.cbi-section,.cbi-section-node,.cbi-value-field,.cbi-value-title,.cbi-page-actions,form){
+ width:100%;margin:0;padding:0;display:block;min-width:0;float:none;text-align:left;border:0;box-sizing:border-box
+}
+body:has(input[name="luci_password"]) #modal_overlay .modal .cbi-value-title{
+ font-size:13px;font-weight:500;color:#555963;margin:16px 0 6px
+}
+body:has(input[name="luci_password"]) #modal_overlay .modal input[name]{
+ color:#171820;background:#f6f7fa;width:100%!important;max-width:none;height:42px;box-sizing:border-box;border:1px solid #dce0e6;font-size:16px;padding:8px 12px;margin:0
+}
+body:has(input[name="luci_password"]) #modal_overlay .modal button{
+ display:block;box-sizing:border-box;width:100%;margin:23px 0 0;height:43px;font-size:15px;background:#007aff;color:white;border:0;box-shadow:none;text-shadow:none;font-weight:550
+}
+body:has(input[name="luci_password"]) #modal_overlay .modal h4{text-align:center;color:#686e7a;font-weight:450;margin:-9px 0 22px;font-size:14px}
+body:has(input[name="luci_password"]) #modal_overlay hr{display:none}
