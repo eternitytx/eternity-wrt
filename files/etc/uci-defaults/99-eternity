@@ -5,6 +5,7 @@ uci set dhcp.lan.ignore='1'
 uci set dhcp.lan.ra='disabled'
 uci set dhcp.lan.dhcpv6='disabled'
 uci set network.lan.ipaddr='192.168.77.1'
+uci set network.lan.netmask='255.255.255.0'
 uci commit network
 uci commit dhcp
 uci commit luci
