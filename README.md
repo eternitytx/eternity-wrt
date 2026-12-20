@@ -1,2 +1,32 @@
-# eternity-wrt
-ETERNITY Wrt · OpenWrt x86/64 images for virtual routers
+# ETERNITY Wrt
+
+[![Build](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml/badge.svg)](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml)
+
+OpenWrt x86/64 虚拟旁路由实验固件 · **25.12.7 / APK / SquashFS**。使用官方 ImageBuilder 和预编译包，未自行编译内核。独立项目，与 OpenWrt 和各插件作者无隶属关系。
+
+## 试用
+
+1. 进入 [Actions](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml)，从成功构建下载 `eternity-x86-64`。解压后运行 `sha256sum -c SHA256SUMS`，检查 manifest 中的实际版本。
+2. 新建 **独立** x86_64 虚拟机。传统 BIOS 选 `squashfs-combined.img.gz`，UEFI 选 `squashfs-combined-efi.img.gz`。解压为 raw 磁盘。勿覆盖已有系统盘。
+3. 先在隔离环境中用串口设置 root 密码。默认 LAN 地址为 `192.168.77.1/24`，关闭 LAN DHCP、RA 和 DHCPv6。可在独立虚拟交换机接一台静态地址的测试机。确认无冲突后再调整网络。**不要把默认无密码的系统直接接入生产网络。**
+4. [实验机模板](scripts/lab.xml) 使用 BIOS、VirtIO、串口、2 vCPU、1536 MiB 内存，无网卡。请根据宿主环境修改磁盘路径。
+
+## 内置功能
+
+| 组件 | 用途 |
+| --- | --- |
+| LuCI Bootstrap + ETERNITY | 自定义标志、主机名、虚拟机标识，保留底层硬件信息 |
+| PassWall、Xray、sing-box | 自行添加节点，按需启用 |
+| [PassWall Guardian](https://github.com/eternitytx/luci-app-passwall-guardian) | 监测主线路，按地区或评分验证候选，默认关闭 |
+| AdGuard Home、Tailscale | 各自带 LuCI 管理页，需自行配置 |
+| nlbwmon、tcpdump-mini、mtr、ethtool | 流量统计和网络诊断 |
+
+不含账号、订阅、业务规则、密钥或现网备份。Guardian 需要 PassWall 统一主节点模式。请先仅监测，避免多个程序同时控制线路。
+
+## 构建与更新
+
+在 Ubuntu 24.04 x86_64 上执行 `bash build.sh`，结果在 `out/`。每周及手动触发 GitHub Actions，检查上游版本并重新组装镜像。ImageBuilder、PassWall 和 Guardian 发布包通过固定 SHA256 校验。其余软件包随签名仓库更新，构建结果可能变化。固件不自动刷写，历史构建保留 30 天。磁盘镜像可用于新建虚拟机或对应启动模式的 x86 升级测试，跨版本迁移建议新建虚拟机，保留旧磁盘回退。
+
+- [OpenWrt 官方下载](https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/)
+- [PassWall Releases](https://github.com/Openwrt-Passwall/openwrt-passwall/releases)
+- [PassWall 软件源及公钥](https://github.com/moetayuko/openwrt-passwall-build)

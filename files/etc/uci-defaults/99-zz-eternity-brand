@@ -1,0 +1,16 @@
+#!/bin/sh
+# Keep the original system/board RPC and hardware data intact.
+css=/www/luci-static/bootstrap/cascade.css
+if [ -f "$css" ] && ! grep -q 'eternity/mark.svg' "$css"; then
+ cat >> "$css" <<'STYLE'
+
+header .brand::before{content:"";display:inline-block;width:1.45em;height:1.45em;vertical-align:middle;margin-right:.45em;background:url(/luci-static/eternity/mark.svg) center/contain no-repeat}
+header .brand{font-weight:600;letter-spacing:.015em}
+header .fill{border-bottom:2px solid #1eb39e}
+STYLE
+fi
+page=/www/luci-static/resources/view/status/include/10_system.js
+if [ -f "$page" ] && ! grep -q 'ETERNITY Wrt' "$page"; then
+ sed -i 's@boardinfo\.model,@(/QEMU|KVM|Standard PC/.test(boardinfo.model) ? "Virtual Machine · by ETERNITY" : boardinfo.model),@;s@boardinfo\.release\.description +@"ETERNITY Wrt · " + boardinfo.release.description +@' "$page"
+fi
+exit 0

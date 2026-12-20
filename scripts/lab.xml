@@ -1,0 +1,19 @@
+<domain type='kvm'>
+  <name>ETERNITY-Wrt-Lab</name>
+  <description>ETERNITY Wrt · offline serial lab, no LAN bridge</description>
+  <memory unit='MiB'>1536</memory>
+  <vcpu placement='static'>2</vcpu>
+  <os><type arch='x86_64' machine='q35'>hvm</type><boot dev='hd'/></os>
+  <features><acpi/><apic/></features>
+  <cpu mode='host-passthrough'/>
+  <devices>
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='raw'/>
+      <source file='/mnt/user/domains/ETERNITY-Wrt-Lab/vdisk1.img'/>
+      <target dev='vda' bus='virtio'/>
+    </disk>
+    <serial type='pty'><target port='0'/></serial>
+    <console type='pty'><target type='serial' port='0'/></console>
+    <rng model='virtio'><backend model='random'>/dev/urandom</backend></rng>
+  </devices>
+</domain>
