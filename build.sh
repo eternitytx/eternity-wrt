@@ -24,7 +24,7 @@ fetch "https://github.com/eternitytx/luci-app-passwall-guardian/releases/downloa
 ls keys
 cp "$root/keys/passwall.pem" keys/
 echo 'https://master.dl.sourceforge.net/project/openwrt-passwall-build/releases/packages-25.12/x86_64/passwall_packages/packages.adb' >> repositories
-pkgs="-dnsmasq dnsmasq-full luci-ssl luci-i18n-base-zh-cn luci-i18n-firewall-zh-cn luci-app-passwall luci-i18n-passwall-zh-cn luci-app-passwall-guardian xray-core sing-box geoview kmod-nft-tproxy kmod-nft-socket kmod-nft-nat flock adguardhome luci-app-adguardhome tailscale luci-app-tailscale-community luci-app-nlbwmon luci-i18n-nlbwmon-zh-cn tcpdump-mini mtr ip-full ethtool"
+pkgs="-dnsmasq dnsmasq-full luci-ssl luci-i18n-base-zh-cn luci-i18n-firewall-zh-cn luci-app-passwall luci-i18n-passwall-zh-cn luci-app-passwall-guardian xray-core sing-box geoview kmod-nft-tproxy kmod-nft-socket kmod-nft-nat flock adguardhome luci-app-adguardhome tailscale luci-app-tailscale-community luci-i18n-tailscale-community-zh-cn luci-app-nlbwmon luci-i18n-nlbwmon-zh-cn tcpdump-mini mtr ip-full ethtool"
 make image PROFILE=generic ROOTFS_PARTSIZE=1024 PACKAGES="$pkgs" FILES="$root/files" DISABLED_SERVICES="adguardhome tailscale passwall odhcpd" > "$work/build.log" 2>&1 || { grep -Ei 'ERROR:|warning:|no such package|breaks:|required by:' "$work/build.log" | tail -60 || :; tail -20 "$work/build.log"; exit 1; }
 cd bin/targets/x86/64
 ls -lh

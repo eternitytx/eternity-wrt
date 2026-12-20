@@ -11,6 +11,6 @@ STYLE
 fi
 page=/www/luci-static/resources/view/status/include/10_system.js
 if [ -f "$page" ] && ! grep -q 'ETERNITY Wrt' "$page"; then
- sed -i 's@boardinfo\.model,@(/QEMU|KVM|Standard PC/.test(boardinfo.model) ? "Virtual Machine · by ETERNITY" : boardinfo.model),@;s@boardinfo\.release\.description +@"ETERNITY Wrt · " + boardinfo.release.description +@' "$page"
+ sed -i 's@boardinfo\.model,@(/QEMU|KVM|Standard PC/.test(boardinfo.model) ? "Virtual Machine · by ETERNITY" : boardinfo.model),@;s@boardinfo\.release\.description *+@"ETERNITY Wrt · " + boardinfo.release.description *+@' "$page"
 fi
 exit 0
