@@ -1,0 +1,32 @@
+#!/bin/sh
+# Keep DNS but never advertise this router as a DHCP or RA server.
+. /lib/functions.sh
+disable_server() {
+ local section=$1
+ uci set "dhcp.$section.ignore=1"
+ uci set "dhcp.$section.ra=disabled"
+ uci set "dhcp.$section.dhcpv6=disabled"
+ uci set "dhcp.$section.ndp=disabled"
+}
+config_load dhcp
+config_foreach disable_server dhcp
+uci -q delete network.wan
+uci -q delete network.wan6
+uci -q delete network.lan.ip6assign
+uci set network.lan.proto=static
+uci set network.lan.device=br-lan
+uci set network.lan.delegate=0
+for device in $(uci show network | sed -n 's/^network\.\([^=]*\)=device$/\1/p');do
+ [ "$(uci -q get "network.$device.name")" = br-lan ] || continue
+ uci -q delete "network.$device.ports"
+ uci add_list "network.$device.ports=eth0"
+done
+for zone in $(uci show firewall | sed -n 's/^firewall\.\([^=]*\)=zone$/\1/p');do
+ [ "$(uci -q get "firewall.$zone.name")" = lan ] || continue
+ uci set "firewall.$zone.masq=1"
+ uci set "firewall.$zone.forward=ACCEPT"
+done
+uci commit network
+uci commit dhcp
+uci commit firewall
+exit 0
