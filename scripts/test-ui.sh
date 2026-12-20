@@ -2,6 +2,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 node --check files/www/luci-static/eternity/shell.js
+node --check files/www/luci-static/eternity/metrics.js
+sh -n files/etc/uci-defaults/99-zz-eternity-metrics
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 cp -R files/www "$stage/"

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+for head in /usr/share/ucode/luci/template/themes/bootstrap/header.ut /usr/share/ucode/luci/template/themes/argon/head.ut; do
+ [ -f "$head" ] || continue
+ grep -q '/eternity/metrics.js' "$head" && continue
+ sed -i '/<\/head>/i\
+  <link rel="stylesheet" href="/luci-static/eternity/metrics.css?v=2">\
+  <script defer src="/luci-static/eternity/metrics.js?v=2"></script>' "$head"
+done
+exit 0
