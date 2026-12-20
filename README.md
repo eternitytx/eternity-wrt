@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml/badge.svg)](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml)
 
-OpenWrt x86/64 虚拟旁路由实验固件 · **25.12.7 / APK / SquashFS**。使用官方 ImageBuilder 和预编译包，未自行编译内核。独立项目，与 OpenWrt 和各插件作者无隶属关系。
+OpenWrt x86/64 虚拟旁路由实验固件 · **Snapshot Linux 6.18.68 / APK / SquashFS**。使用官方 ImageBuilder 和预编译包，未自行编译内核。独立项目，与 OpenWrt 和各插件作者无隶属关系。
 
 ## 试用
 
@@ -40,3 +40,7 @@ OpenWrt x86/64 虚拟旁路由实验固件 · **25.12.7 / APK / SquashFS**。使
 ### 监测面板
 
 可在 LuCI 中切换定制 Bootstrap 与 Argon 3.2.2。首页和对应插件页显示实时网卡流量、Guardian 节点最近 30 个评分样本和 AdGuard Home 统计。评分历史保存在内存，重启后重新积累。请在同一浏览器使用相同主机地址登录本机 AdGuard Home，再刷新面板。统计接口只返回汇总值，无需另存密码。升级主题后可重新执行 `files/etc/uci-defaults/99-zz-eternity-metrics` 恢复面板入口。
+
+## 内核分支
+
+推送和手动构建默认选择 x86/64 Snapshot，目标为 Linux 6.18.68。官方快照会滚动替换，若校验不通过，须先核实新 ImageBuilder 和对应的内核版本再更新锁定值。每周定时构建保留 25.12.7 稳定版。可用 `CHANNEL=stable bash build.sh` 单独构建稳定版。两条分支的内核模块不能混用。

@@ -1,16 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root=$PWD
-version=25.12.7
-target=https://downloads.openwrt.org/releases/$version/targets/x86/64
-ib=openwrt-imagebuilder-$version-x86-64.Linux-x86_64
+if [[ ${GITHUB_EVENT_NAME:-} == schedule ]]; then CHANNEL=stable; fi
+case "${CHANNEL:-snapshot}" in
+  snapshot)
+    target=https://downloads.openwrt.org/snapshots/targets/x86/64
+    ib=openwrt-imagebuilder-x86-64.Linux-x86_64
+    digest=641ee59a164d74ab89e0cfc167f199c47bdd2054b188bc7d6748e7c226528baf
+    kernel=6.18.68
+    ;;
+  stable)
+    version=25.12.7
+    target=https://downloads.openwrt.org/releases/$version/targets/x86/64
+    ib=openwrt-imagebuilder-$version-x86-64.Linux-x86_64
+    digest=84464235e60b2da69131508881e353946ec9d4d9c2003cd5bad32094c69e271c
+    kernel=6.12.122
+    ;;
+  *) exit 2 ;;
+esac
 work=$(mktemp -d)
 cd "$work"
 fetch() {
   curl -fsSL --retry 3 --connect-timeout 15 --max-time 240 "$1" -o "$2"
   echo "$3  $2" | sha256sum -c -
 }
-fetch "$target/$ib.tar.zst" ib.tar.zst 84464235e60b2da69131508881e353946ec9d4d9c2003cd5bad32094c69e271c
+fetch "$target/$ib.tar.zst" ib.tar.zst "$digest"
 tar --zstd -xf ib.tar.zst
 cd "$ib"
 cat repositories
@@ -47,5 +61,6 @@ mkdir "$root/out"
 cp *squashfs-combined*.img.gz *.manifest "$root/out/"
 cd "$root/out"
 for pkg in luci-app-adguardhome luci-app-tailscale-community luci-app-passwall luci-app-passwall-guardian luci-theme-argon luci-app-argon-config luci-i18n-argon-config-zh-cn wget-ssl adguardhome tailscale xray-core sing-box luci-app-nlbwmon; do grep "^$pkg " *.manifest; done
+grep -F "kernel - $kernel" *.manifest
 gzip -t *.img.gz
 sha256sum *.img.gz *.manifest > SHA256SUMS
