@@ -2,11 +2,24 @@
 
 [![Build](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml/badge.svg)](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml)
 
-OpenWrt x86/64 虚拟旁路由实验固件 · **Snapshot Linux 6.18.68 / APK / SquashFS**。使用官方 ImageBuilder 和预编译包，未自行编译内核。独立项目，与 OpenWrt 和各插件作者无隶属关系。
+OpenWrt x86/64 完整版与单臂旁路由版 · **Snapshot Linux 6.18.68 / APK / SquashFS**。使用官方 ImageBuilder 和预编译包，未自行编译内核。独立项目，与 OpenWrt 和各插件作者无隶属关系。
+
+## 选择镜像
+
+两套镜像共用内核、插件和界面。通过文件名中的 `full` 或 `sidecar` 区分，启动后可执行 `cat /etc/eternity-edition` 查看。
+
+| 版本 | 使用场景 | 地址与拨号 |
+| --- | --- | --- |
+| Full 完整版 | 多网口主路由、虚拟路由器 | 保留 WAN、DHCP、IPv6 和 PPPoE 组件。首次启动不在 LAN 发地址，需要时手动开启 |
+| Sidecar 旁路由版 | 已有主路由，单张虚拟或实体网卡接入现有 LAN | 静态 LAN，默认没有 WAN、拨号、DHCPv6 客户端或地址通告服务。保留 PassWall 依赖的 dnsmasq-full 提供 DNS，关闭地址分配 |
+
+Sidecar 使用第一张网卡 `eth0`。在隔离网络设置与现有 LAN 同网段的空闲静态地址，将网关及上游 DNS 指向主路由。启用 IPv4 转发和 LAN 地址伪装，关闭 ICMP 重定向。只需给目标终端指定旁路由作为网关和 DNS。不要在同一局域网开启第二个 DHCP 服务，AdGuard Home 的 DHCP 也应保持关闭。升级保留旧配置时必须检查已有地址池、接口绑定和 DHCP 服务设置。
+
+两个版本都支持 VirtIO，保留 Realtek r8169、对应固件与 Intel e1000/e1000e/igb/ixgbe。RTL8125 使用 Linux 内核自带的 r8169 驱动。PCI 直通和裸机安装前核对具体设备 ID、网口顺序、启动模式和控制台。更换网卡前留好回退通道。
 
 ## 试用
 
-1. 进入 [Actions](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml)，从成功构建下载 `eternity-x86-64`。解压后运行 `sha256sum -c SHA256SUMS`，检查 manifest 中的实际版本。
+1. 进入 [Actions](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml)，从成功构建下载 `eternity-x86-64`。解压后进入所选版本目录运行 `sha256sum -c SHA256SUMS`，检查 manifest 中的实际版本。
 2. 新建 **独立** x86_64 虚拟机。传统 BIOS 选 `squashfs-combined.img.gz`，UEFI 选 `squashfs-combined-efi.img.gz`。解压为 raw 磁盘。勿覆盖已有系统盘。
 3. 先在隔离环境中用串口设置 root 密码。默认 LAN 地址为 `192.168.77.1/24`，关闭 LAN DHCP、RA 和 DHCPv6。可在独立虚拟交换机接一台静态地址的测试机。确认无冲突后再调整网络。**不要把默认无密码的系统直接接入生产网络。**
 4. [实验机模板](scripts/lab.xml) 使用 BIOS、VirtIO、串口、2 vCPU、1536 MiB 内存，无网卡。请根据宿主环境修改磁盘路径。
@@ -25,7 +38,7 @@ OpenWrt x86/64 虚拟旁路由实验固件 · **Snapshot Linux 6.18.68 / APK / S
 
 ## 构建与更新
 
-在 Ubuntu 24.04 x86_64 上执行 `bash build.sh`，结果在 `out/`。每周及手动触发 GitHub Actions，检查上游版本并重新组装镜像。构建需要 Git 和 Docker。ImageBuilder、PassWall 和 Argon 发布包通过固定 SHA256 校验。Guardian 固定到 0.3.0 源码提交 8dfa80e，测试后打包。其余软件包随签名仓库更新，构建结果可能变化。固件不自动刷写，历史构建保留 30 天。磁盘镜像可用于新建虚拟机或对应启动模式的 x86 升级测试，跨版本迁移建议新建虚拟机，保留旧磁盘回退。
+在 Ubuntu 24.04 x86_64 上执行 `bash build.sh`，结果在 `out/full/` 和 `out/sidecar/`。也可执行 `EDITION=sidecar bash build.sh` 或 `EDITION=full bash build.sh` 单独构建。每周及手动触发 GitHub Actions，检查上游版本并重新组装镜像。构建需要 Git 和 Docker。ImageBuilder、PassWall 和 Argon 发布包通过固定 SHA256 校验。Guardian 固定到 0.3.0 源码提交 8dfa80e，测试后打包。其余软件包随签名仓库更新，构建结果可能变化。固件不自动刷写，历史构建保留 30 天。磁盘镜像可用于新建虚拟机或对应启动模式的 x86 升级测试，跨版本迁移建议新建虚拟机，保留旧磁盘回退。
 
 - [OpenWrt 官方下载](https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/)
 - [PassWall Releases](https://github.com/Openwrt-Passwall/openwrt-passwall/releases)
