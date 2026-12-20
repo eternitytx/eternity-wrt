@@ -66,7 +66,7 @@ body.et{
 .et-card svg{color:var(--tint)}
 .et-card strong{font-weight:635;font-variant-numeric:tabular-nums;font-size:clamp(22px,2vw,31px);display:block;letter-spacing:-.8px;line-height:1.35;margin:13px 0 4px}
 .et-card small{font-size:13px;color:var(--sub)}
-.et-bar{position:absolute;top:50%;transform:translateY(-38%);right:24px;border-radius:50%;width:59px;height:59px;background:conic-gradient(var(--tint) var(--pct,0%),color-mix(in srgb,var(--tint) 13%,white) 0%);mask:radial-gradient(farthest-side,transparent 74%,black 76%)}
+.et-bar{position:absolute;top:50%;transform:translateY(-38%);right:24px;border-radius:50%;width:59px;height:59px;background:conic-gradient(var(--tint) var(--pct,0%),color-mix(in srgb,var(--tint) 17%,var(--card)) 0%);mask:radial-gradient(farthest-side,transparent 74%,black 76%)}
 .et .et-panel h2{font-size:18px;margin:0 0 12px}
 .et-row,.et .et-dashboard .et-panel .et-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:41px;padding:9px 0;border-bottom:1px solid var(--line);margin:0;border-radius:0;font-size:14px}
 .et-row>span:first-child{color:var(--sub);flex:none}
@@ -207,3 +207,74 @@ body:has(input[name="luci_password"]) #modal_overlay .modal button{
 }
 body:has(input[name="luci_password"]) #modal_overlay .modal h4{text-align:center;color:#686e7a;font-weight:450;margin:-9px 0 22px;font-size:14px}
 body:has(input[name="luci_password"]) #modal_overlay hr{display:none}
+
+/* Appearance controls share the toolbar with LuCI's live indicators. */
+html[data-et-theme=light]{color-scheme:light}
+html[data-et-theme=dark]{color-scheme:dark}
+body.et{--field:#fff;--track:#e8eaf0;--selected:#fff;--edge:#d9dce4;--hint:#eff5ff;--good:#107954}
+.et .et-top .et-appearance{display:flex;flex:none;gap:2px;background:var(--track);padding:3px;border-radius:12px}
+.et .et-top .et-appearance button{width:36px;height:30px;display:grid;place-items:center;padding:0;margin:0;border:0;border-radius:9px;color:var(--sub);box-shadow:none}
+.et .et-top .et-appearance svg{width:17px;height:17px}
+.et .et-top .et-appearance button:hover{color:var(--blue)}
+.et .et-top .et-appearance button[aria-pressed=true]{background:var(--selected);color:var(--blue);box-shadow:0 1px 4px #11172a24}
+.et[data-page="admin-services-adguardhome"] #view>.cbi-map>h2:first-child{display:none}
+.et #maincontent :is(.cbi-section,#pwg,.pure-g .block){background:var(--card)}
+.et #maincontent :is(.cbi-tabmenu,#pg-tabs,#tabmenu ul){background:var(--track)}
+.et #maincontent :is(.cbi-tabmenu,#tabmenu ul) li a,.et #maincontent #pg-tabs button{color:var(--ink)}
+.et #maincontent :is(.cbi-tabmenu,#tabmenu ul) li:is(.active,.cbi-tab),.et #maincontent #pg-tabs button.chosen{background:var(--selected)}
+.et #maincontent #pg-tabs{justify-content:flex-start}
+.et #maincontent #pwg :is(.pg-card,label){background:var(--wash)}
+.et #maincontent #pwg .pg-note{background:var(--hint);color:var(--ink)}
+.et #maincontent #pwg .pg-row{border-color:var(--line)}
+.et #pwg #pg-state{color:var(--good)}
+.et #pwg #pg-message{color:var(--blue);background:var(--card)}
+.et #pwg #pg-message button:first-child{background:var(--blue);color:var(--card)}
+.et #maincontent :is(.cbi-section,#pwg) :is(input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=hidden]),textarea,select,.cbi-dropdown),.et #pwg button:not(#pg-tabs button){background-color:var(--field);color:var(--ink);border-color:var(--edge);border-radius:9px}
+.et .et-top h1{min-width:0;overflow-wrap:anywhere}
+@media(max-width:720px){
+ .et .et-top .et-appearance button{width:32px;height:34px}
+ .et .et-top #indicators [data-indicator=poll-status]{font-size:0;gap:0}
+ .et .et-top #indicators:empty{display:none}
+ .et .et-top{flex-wrap:wrap;gap:7px;padding-block:12px}
+ .et .et-top h1{font-size:20px}
+}
+@media(max-width:420px){
+ .et .et-top #indicators [data-indicator=poll-status]{display:none!important}
+ .et .et-top #indicators:not(:has([data-indicator]:not([data-indicator=poll-status]))){display:none}
+}
+/* Dark palette for the shell, Bootstrap forms, and plugin views. */
+[data-et-theme=dark] body{
+ --ink:#f2f4f9;--sub:#b1b9c9;--blue:#69b4ff;--line:#363942;--wash:#111318;--card:#1e2128;
+ --edge:#454a57;--field:#292d36;--track:#171a20;--selected:#393e4a;--hint:#233349;--good:#66dfaf;
+ --shadow:0 0 0 1px #ffffff0d,0 3px 10px #0001
+}
+[data-et-theme=dark] .et .et-side{background:linear-gradient(155deg,#202630,#171a21);border-color:var(--line)}
+[data-et-theme=dark] .et .et-search{background:#ffffff0b;color:var(--sub)}
+[data-et-theme=dark] .et :is(.et-brand small,.et-caption,.et-nav h3,.et-extra summary,.cbi-value-description,.cbi-section-descr,.cbi-section-description,.cbi-section-node small){color:var(--sub)}
+[data-et-theme=dark] .et .et-hero{background-image:url(router.svg),linear-gradient(116deg,#192940,#1e3456 48%,#385d8b)}
+[data-et-theme=dark] .et .et-hero h2{color:#fff}
+[data-et-theme=dark] .et .et-status{color:var(--good)}
+[data-et-theme=dark] .et :is(.et-model,.et-version){color:#c4d7ef}
+[data-et-theme=dark] .et .et-top :is(.et-refresh,.et-toggle):hover{background:var(--hint)}
+[data-et-theme=dark] .et #maincontent :is(h2,h3,h4,legend,.cbi-value-title,.cbi-section-table-titles,.cbi-section-table-descr,.cbi-value-field,.cbi-section-node,.cbi-section-node label,.table,.table .td,.table .th):not(.et-dashboard *,.pg-hero *){color:var(--ink);text-shadow:none;border-color:var(--line)}
+[data-et-theme=dark] .et #maincontent :is(.cbi-section,.cbi-section-node,.cbi-page-actions,.table,.tr,.td,.th,tr,td,th,.cbi-value,.cbi-value-field,.cbi-value-title,.cbi-section h3,.cbi-section h4,#pwg,.pure-g .block){background-color:var(--card);border-color:var(--line);text-shadow:none}
+[data-et-theme=dark] .et #maincontent :is(.tr:hover>.td,tr:hover>td,.cbi-progressbar,pre,code,.cbi-dropdown ul,.cbi-dropdown li,.cbi-dropdown .more,.cbi-dropdown .open){background:var(--field);color:var(--ink);border-color:var(--edge)}
+[data-et-theme=dark] .et #maincontent :is(.cbi-dropdown li:hover,.cbi-dropdown li[selected]){background:var(--hint)}
+[data-et-theme=dark] .et #maincontent :is(.cbi-section,.cbi-map) a:not(.btn,.cbi-button,.cbi-tabmenu a),[data-et-theme=dark] .et footer a{color:var(--blue)}
+[data-et-theme=dark] .et #maincontent :is(.btn,.cbi-button):not(.cbi-button-apply,.cbi-button-save,.cbi-button-positive,.cbi-button-negative,.cbi-button-remove,.danger){background:var(--field);border-color:var(--edge);color:var(--ink);box-shadow:none}
+[data-et-theme=dark] .et #maincontent :is(.pure-g .block,.pure-g .block div,.pure-g .block span:not(.green,.red)){color:var(--sub);text-shadow:none}
+[data-et-theme=dark] body:has(input[name=luci_password]){background:radial-gradient(ellipse at 30% 0,#213954,transparent 70%),#101218}
+[data-et-theme=dark] body #modal_overlay{background:#05070c80}
+[data-et-theme=dark] body #modal_overlay .modal,[data-et-theme=dark] body #modal_overlay .modal :is(h4,.cbi-value-title,.cbi-section,fieldset,label,p){background-color:var(--card);color:var(--ink);border-color:var(--line);text-shadow:none}
+[data-et-theme=dark] body #modal_overlay .modal :is(input[name],textarea,select,.cbi-dropdown){background:var(--field);color:var(--ink);border-color:var(--edge)}
+/* The PassWall picker snapshots native select colors when it mounts. */
+.et #maincontent .lv-dropdown-display.cbi-input-select,.et .lv-dropdown-panel[id],.et .lv-dropdown-panel[id] .lv-dropdown-search{
+ background:var(--field)!important;color:var(--ink)!important;border-color:var(--edge)!important;border-radius:9px!important;
+ --lv-selected-background:#086bdb!important;--lv-selected-color:white!important;--lv-hover-background:var(--hint)!important
+}
+.et .lv-dropdown-panel[id] .lv-group-title{background:var(--track)!important;color:var(--sub)!important}
+.et #maincontent .pure-g .block .green{color:var(--good)}
+.et #maincontent .pure-g .block .red{color:#ba412e}
+[data-et-theme=dark] .et #maincontent :is(.pure-g .block .red,font[color=red],.cbi-value-title [style*="red"]){color:#ff9181!important}
+[data-et-theme=dark] .et #maincontent .cbi-value-field [style*="success-color"]{color:var(--good)!important}
+[data-et-theme=dark] .et .et-bar{filter:brightness(1.2)}

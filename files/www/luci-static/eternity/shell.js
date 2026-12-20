@@ -3,6 +3,9 @@
 const $=(q,p=document)=>p.querySelector(q), all=(q,p=document)=>Array.from(p.querySelectorAll(q));
 const el=(t,c,text)=>{const x=document.createElement(t); if(c)x.className=c;if(text!=null)x.textContent=text;return x};
 const paths={
+ light:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4',
+ dark:'M21 14A9.5 9.5 0 0 1 10 3a9.4 9.4 0 1 0 11 11Z',
+ system:'M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M12 17v3m-4 0h8',
  home:'M3 4h7v7H3zM14 4h7v4h-7zM3 15h7v5H3zM14 12h7v8h-7z',
  graph:'M2 13h5l3-9 4 16 3-10 2 3h3',
  logs:'M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h3',
@@ -40,10 +43,31 @@ const styleMap={
  'package-manager':['home','#ab65dd','软件包'],logout:['out','#8e8e93','退出登录']
 };
 const zh=document.body.className.includes('lang_zh'), T=(a,b)=>zh?a:b;
+const themeKey='eternity.appearance', systemDark=matchMedia('(prefers-color-scheme: dark)');
+const modes={light:T('浅色','Light'),dark:T('深色','Dark'),system:T('跟随系统','System')};
+const picker=el('div','et-appearance');
+picker.setAttribute('role','group');
+picker.setAttribute('aria-label',T('主题外观','Appearance'));
+let choice='system';
+function applyTheme(value){
+ choice=Object.hasOwn(modes,value)?value:'system';
+ document.documentElement.dataset.etTheme=choice==='system'?(systemDark.matches?'dark':'light'):choice;
+ for(const b of picker.children)b.setAttribute('aria-pressed',String(b.dataset.choice===choice));
+}
+for(const [key,label] of Object.entries(modes)){
+ const button=el('button');
+ button.type='button';button.dataset.choice=key;button.title=label;
+ button.setAttribute('aria-label',label);button.append(icon(key));
+ button.onclick=()=>{applyTheme(key);try{localStorage.setItem(themeKey,key)}catch{}};
+ picker.append(button);
+}
+try{applyTheme(localStorage.getItem(themeKey))}catch{applyTheme('system')}
+systemDark.addEventListener('change',()=>applyTheme(choice));
+window.addEventListener('storage',e=>{if(e.key===themeKey||e.key===null)applyTheme(e.newValue)});
 const body=document.body,main=$('#maincontent');
 if(!main)return;
 document.title='OpenWrt by Eternity · '+document.title.split(' | ').pop();
-const page=body.dataset.page||'';
+const page=body.dataset.page||(/^\/cgi-bin\/luci\/(admin\/?)?$/.test(location.pathname)?'admin-status-overview':'');
 function activate(){
  const menu=$('#topmenu');
  if(!menu||!$('.dropdown-menu a',menu))return false;
@@ -104,6 +128,7 @@ function activate(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&body.classList.contains('et-open'))open(false)});
  top.append(toggle,el('h1','',current?.label||$('header .brand')?.textContent));
  const indicators=$('#indicators');if(indicators){top.append(indicators);const poll=$('[data-indicator=poll-status]',indicators);if(poll&&zh)poll.textContent='自动刷新'}
+ top.append(picker);
  if(current?.code==='overview')top.append(refresh);
  main.prepend(top);body.prepend(side,shade);body.classList.add('et');
  const warning=$(':scope > .warning:has(a[href*="/system/admin"])',main);
