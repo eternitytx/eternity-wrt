@@ -4,6 +4,10 @@
 disable_server() {
  local section=$1
  uci set "dhcp.$section.ignore=1"
+ uci set "dhcp.$section.dhcpv4=disabled"
+ for option in start limit leasetime; do
+  uci -q delete "dhcp.$section.$option"
+ done
  uci set "dhcp.$section.ra=disabled"
  uci set "dhcp.$section.dhcpv6=disabled"
  uci set "dhcp.$section.ndp=disabled"

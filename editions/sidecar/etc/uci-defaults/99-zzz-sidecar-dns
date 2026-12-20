@@ -1,0 +1,20 @@
+#!/bin/sh
+[ "$(cat /etc/eternity-edition)" = sidecar ] || exit 0
+# A preserved DHCP uplink must be converted to static before removing its client.
+if uci show network | grep -Eq "\\.proto='dhcp(v6)?'"; then
+ logger -t sidecar 'DHCP client in use, keeping network tools'
+ exit 1
+fi
+ucode /usr/libexec/eternity-sidecar-dns.uc || exit 1
+# Argon uses this suffix in all LuCI module URLs.
+version=/www/luci-static/argon/js-version
+if [ -f "$version" ]; then
+ res=/www/luci-static/resources
+ hash=$(cat "$res/network.js" "$res/view/network/interfaces.js" "$res/view/network/dns.js" | sha256sum | cut -c1-16)
+ [ "${#hash}" -eq 16 ] || exit 1
+ printf '%s\n' "$hash" > "$version"
+fi
+for file in /tmp/luci-indexcache*; do
+ [ ! -f "$file" ] || rm "$file"
+done
+exit 0

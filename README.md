@@ -11,7 +11,9 @@ OpenWrt x86/64 完整版与单臂旁路由版 · **Snapshot Linux 6.18.68 / APK 
 | 版本 | 使用场景 | 地址与拨号 |
 | --- | --- | --- |
 | Full 完整版 | 多网口主路由、虚拟路由器 | 保留 WAN、DHCP、IPv6 和 PPPoE 组件。首次启动不在 LAN 发地址，需要时手动开启 |
-| Sidecar 旁路由版 | 已有主路由，单张虚拟或实体网卡接入现有 LAN | 静态 LAN，默认没有 WAN、拨号、DHCPv6 客户端或地址通告服务。保留 PassWall 依赖的 dnsmasq-full 提供 DNS，关闭地址分配 |
+| Sidecar 旁路由版 | 已有主路由，单张虚拟或实体网卡接入现有 LAN | 静态 LAN，默认没有 WAN、拨号、DHCPv6 客户端或地址通告服务。保留 DNS 管理和 PassWall 使用的 dnsmasq-full，关闭地址分配，首次启动移除 LuCI 的 DHCP 菜单、租约卡片、接口服务端设置及 DHCP 客户端入口 |
+
+Sidecar 的 DNS 页面仍使用 `/etc/config/dhcp`。BusyBox、dnsmasq-full 和 AdGuard Home 仍含各自的 DHCP 代码。首次启动时会移除独立 DHCP 客户端脚本，已有 DHCP 上联时跳过这一步。单独升级 LuCI 或 netifd 可能恢复入口，可在确认静态地址后重新执行 `ucode /usr/libexec/eternity-sidecar-dns.uc` 并刷新 LuCI 菜单缓存。
 
 Sidecar 使用第一张网卡 `eth0`。在隔离网络设置与现有 LAN 同网段的空闲静态地址，将网关及上游 DNS 指向主路由。启用 IPv4 转发和 LAN 地址伪装，关闭 ICMP 重定向。只需给目标终端指定旁路由作为网关和 DNS。不要在同一局域网开启第二个 DHCP 服务，AdGuard Home 的 DHCP 也应保持关闭。升级保留旧配置时必须检查已有地址池、接口绑定和 DHCP 服务设置。
 
