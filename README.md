@@ -25,7 +25,7 @@ OpenWrt x86/64 虚拟旁路由实验固件 · **25.12.7 / APK / SquashFS**。使
 
 ## 构建与更新
 
-在 Ubuntu 24.04 x86_64 上执行 `bash build.sh`，结果在 `out/`。每周及手动触发 GitHub Actions，检查上游版本并重新组装镜像。构建需要 Git 和 Docker。ImageBuilder、PassWall 和 Argon 发布包通过固定 SHA256 校验。Guardian 固定到源码提交 f322c43，测试后打包。其余软件包随签名仓库更新，构建结果可能变化。固件不自动刷写，历史构建保留 30 天。磁盘镜像可用于新建虚拟机或对应启动模式的 x86 升级测试，跨版本迁移建议新建虚拟机，保留旧磁盘回退。
+在 Ubuntu 24.04 x86_64 上执行 `bash build.sh`，结果在 `out/`。每周及手动触发 GitHub Actions，检查上游版本并重新组装镜像。构建需要 Git 和 Docker。ImageBuilder、PassWall 和 Argon 发布包通过固定 SHA256 校验。Guardian 固定到 0.3.0 源码提交 8dfa80e，测试后打包。其余软件包随签名仓库更新，构建结果可能变化。固件不自动刷写，历史构建保留 30 天。磁盘镜像可用于新建虚拟机或对应启动模式的 x86 升级测试，跨版本迁移建议新建虚拟机，保留旧磁盘回退。
 
 - [OpenWrt 官方下载](https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/)
 - [PassWall Releases](https://github.com/Openwrt-Passwall/openwrt-passwall/releases)
