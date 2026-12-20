@@ -14,7 +14,7 @@ fetch "$target/$ib.tar.zst" ib.tar.zst 84464235e60b2da69131508881e353946ec9d4d9c
 tar --zstd -xf ib.tar.zst
 cd "$ib"
 cat repositories
-sed -i 's/^CONFIG_GRUB_TITLE=.*/CONFIG_GRUB_TITLE="ETERNITY Wrt"/' .config
+sed -i 's/^CONFIG_GRUB_TITLE=.*/CONFIG_GRUB_TITLE="OpenWrt by Eternity"/' .config
 mkdir -p packages
 pw=https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.13-1
 fetch "$pw/25.12+_luci-app-passwall-26.12.13-r1.apk" packages/luci-app-passwall-26.12.13-r1.apk 4e499b6b78848e497c1d2d227cfcc08e4d8567843c86046b67246d7c3e0e7290

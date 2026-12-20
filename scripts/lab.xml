@@ -1,6 +1,6 @@
 <domain type='kvm'>
   <name>ETERNITY-Wrt-Lab</name>
-  <description>ETERNITY Wrt · offline serial lab, no LAN bridge</description>
+  <description>OpenWrt by Eternity · offline serial lab, no LAN bridge</description>
   <memory unit='MiB'>1536</memory>
   <vcpu placement='static'>2</vcpu>
   <os><type arch='x86_64' machine='q35'>hvm</type><boot dev='hd'/></os>

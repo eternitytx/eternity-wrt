@@ -1,16 +1,23 @@
 #!/bin/sh
-# Keep the original system/board RPC and hardware data intact.
-css=/www/luci-static/bootstrap/cascade.css
-if [ -f "$css" ] && ! grep -q 'eternity/mark.svg' "$css"; then
- cat >> "$css" <<'STYLE'
-
-header .brand::before{content:"";display:inline-block;width:1.45em;height:1.45em;vertical-align:middle;margin-right:.45em;background:url(/luci-static/eternity/mark.svg) center/contain no-repeat}
-header .brand{font-weight:600;letter-spacing:.015em}
-header .fill{border-bottom:2px solid #1eb39e}
-STYLE
-fi
+# Extend the stock Bootstrap theme. With no script, LuCI retains its regular menu.
+set -e
+header=/usr/share/ucode/luci/template/themes/bootstrap/header.ut
+assets=/www/luci-static/eternity
 page=/www/luci-static/resources/view/status/include/10_system.js
-if [ -f "$page" ] && ! grep -q 'ETERNITY Wrt' "$page"; then
- sed -i 's@boardinfo\.model,@(/QEMU|KVM|Standard PC/.test(boardinfo.model) ? "Virtual Machine · by ETERNITY" : boardinfo.model),@;s@boardinfo\.release\.description *+@"ETERNITY Wrt · " + boardinfo.release.description *+@' "$page"
+guardian=/www/luci-static/resources/guardian.js
+if [ -f "$page" ]; then
+ sed -i 's@boardinfo\.release\.description [*]+@boardinfo.release.description +@g;s@ETERNITY Wrt · @OpenWrt by Eternity · @g;s@by ETERNITY@by Eternity@g' "$page"
+ if ! grep -q 'OpenWrt by Eternity' "$page"; then
+  sed -i 's@boardinfo\.model,@(/QEMU|KVM|Standard PC/.test(boardinfo.model) ? "Virtual Machine · by Eternity" : boardinfo.model),@;s@boardinfo\.release\.description *+@"OpenWrt by Eternity · " + boardinfo.release.description +@' "$page"
+ fi
+fi
+# Avoid registering the Guardian buttons as LuCI tab panels.
+if [ -f "$guardian" ] && grep -q 'data-tab=' "$guardian"; then
+ sed -i 's/data-tab=/data-guardian-tab=/g;s/dataset\.tab/dataset.guardianTab/g' "$guardian"
+fi
+if [ -f "$header" ] && [ -s "$assets/shell.css" ] && [ -s "$assets/shell.js" ] && ! grep -q '/eternity/shell.js' "$header"; then
+ sed -i '/<\/head>/i\
+  <link rel="stylesheet" href="/luci-static/eternity/shell.css?v=3">\
+  <script defer src="/luci-static/eternity/shell.js?v=3"></script>' "$header"
 fi
 exit 0

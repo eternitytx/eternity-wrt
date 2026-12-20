@@ -1,4 +1,4 @@
-# ETERNITY Wrt
+# OpenWrt by Eternity
 
 [![Build](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml/badge.svg)](https://github.com/eternitytx/eternity-wrt/actions/workflows/build.yml)
 
@@ -30,3 +30,9 @@ OpenWrt x86/64 虚拟旁路由实验固件 · **25.12.7 / APK / SquashFS**。使
 - [OpenWrt 官方下载](https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/)
 - [PassWall Releases](https://github.com/Openwrt-Passwall/openwrt-passwall/releases)
 - [PassWall 软件源及公钥](https://github.com/moetayuko/openwrt-passwall-build)
+
+## 管理界面
+
+基于 LuCI Bootstrap 扩展。侧栏搜索使用当前账号可见的菜单，概览跟随 LuCI 的系统、内存和存储状态刷新。手机上点左上角按钮打开导航。点击「完整系统状态」可展开原始状态表。需要 Bootstrap 和 JavaScript。若没有相应的数据或菜单，保留 LuCI 自带视图。
+
+在工程根目录执行 `sh scripts/test-ui.sh` 验证主题脚本与首次启动适配。更新 LuCI 或 Guardian 包可能覆盖已有模板，必要时重新运行仓库内的 `files/etc/uci-defaults/99-zz-eternity-brand`，然后强制刷新浏览器。仓库不附带任何真实设备的管理数据。
