@@ -278,3 +278,31 @@ body.et{--field:#fff;--track:#e8eaf0;--selected:#fff;--edge:#d9dce4;--hint:#eff5
 [data-et-theme=dark] .et #maincontent :is(.pure-g .block .red,font[color=red],.cbi-value-title [style*="red"]){color:#ff9181!important}
 [data-et-theme=dark] .et #maincontent .cbi-value-field [style*="success-color"]{color:var(--good)!important}
 [data-et-theme=dark] .et .et-bar{filter:brightness(1.2)}
+/* Guardian summary */
+.et .et-dashboard a.et-health{display:block;background:var(--card);padding:19px 25px;color:var(--ink);text-align:left;box-shadow:var(--shadow)}
+.et .et-dashboard a.et-health:hover{box-shadow:0 0 0 1px var(--blue)}
+.et-health-header,.et-health-metrics{display:flex;align-items:center;gap:9px}
+.et-health-header svg:first-child{color:#7771f3}
+.et-health-header svg:last-child{margin-left:auto;color:var(--sub);width:16px}
+.et .et-dashboard .et-health-header h2{margin:0;font-size:17px}
+.et-health-state{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px;margin-left:5px}
+.et-health-state:before{content:"";background:currentColor;height:7px;width:7px;border-radius:50%}
+.et-health[data-state=ok] .et-health-state{color:var(--good)}
+.et-health[data-state=warn] .et-health-state{color:#b45800}
+[data-et-theme=dark] .et-health[data-state=warn] .et-health-state{color:#ffb54e}
+.et-health-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:22px;margin-top:13px}
+.et-health-node{display:block;font-size:16px;font-weight:580;overflow-wrap:anywhere}
+.et-health-meta,.et-health-metrics{color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}
+.et-health-meta:not(:empty){margin-top:4px}
+.et-health-metrics{justify-content:space-between}
+.et-health-metrics span+span{color:var(--ink);font-weight:600}
+.et-health-bars{display:grid;grid-template-columns:repeat(60,1fr);gap:2px;margin-top:8px}
+.et-health-bars i{height:18px;border-radius:2px;background:var(--line)}
+.et-health-bars i.ok{background:#18b48c}
+.et-health-bars i.miss{background:#ed9339}
+@media(max-width:720px){
+ .et .et-dashboard a.et-health{padding:16px}
+ .et-health-row{grid-template-columns:minmax(0,1fr);gap:12px}
+ .et-health-bars{gap:1px}
+ .et-health-node{font-size:15px}
+}

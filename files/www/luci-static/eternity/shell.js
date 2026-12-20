@@ -140,6 +140,69 @@ function activate(){
  if(current?.code==='overview')overview(services,link)
  return true
 }
+// Read the last Guardian snapshot only. Never launch probes from the browser.
+function healthCard(item){
+ const tile=el('a','et-health et-panel');
+ tile.href=item.a.href;
+ const title=el('div','et-health-header'),badge=el('span','et-health-state');
+ title.append(icon('shield'),el('h2','','Guardian'),badge,icon('chevron'));
+ const node=el('strong','et-health-node'),detail=el('div','et-health-meta');
+ const metrics=el('div','et-health-metrics'),bars=el('div','et-health-bars');
+ const first=el('span'),last=el('span');
+ metrics.append(first,last);
+ const trend=el('div','et-health-trend');trend.append(metrics,bars);
+ const line=el('div','et-health-line');line.append(node,detail);
+ const row=el('div','et-health-row');row.append(line,trend);tile.append(title,row);
+ function clear(label,reason){
+  tile.dataset.state='idle';badge.textContent=label;node.textContent=reason;
+  detail.textContent='';trend.hidden=true;
+ }
+ clear(T('读取中','Loading'),T('正在读取线路状态…','Reading route status…'));
+ function update(d){
+  const p=d.policy,s=d.status,v=d.nodes.find(x=>x.id===d.active);
+  if(!p.enabled)return clear(T('未启用','Off'),T('监控已关闭','Monitoring is off'));
+  if(d.issue||s.error||d.pending)return clear(T('需检查','Check'),d.pending?T('正在验证切换','Verifying transition'):T('请检查 Guardian 状态','Check Guardian status'));
+  if(!v||s.node!==d.active||!s.at||!s.last?.length)return clear(T('待检测','Pending'),v?.name||T('等待首次检测','Waiting for first check'));
+  const age=d.now-s.at;
+  if(age<0||age>Math.max(120,3*p.interval))return clear(T('数据过期','Stale'),v.name);
+  const healthy=s.last.every(x=>x.state==='ok');
+  const marks=(s.trend||'').slice(-60);
+  const recovered=healthy&&marks.endsWith('-');
+  badge.textContent=!healthy?T('需检查','Check'):recovered?T('复查通过','Recovered'):T('检测通过','Passed');
+  tile.dataset.state=healthy?'ok':'warn';
+  node.textContent=[v.provider,v.name].filter(Boolean).join(' / ');
+  const pieces=[p.auto?T('自动切换','Auto failover'):T('仅监控','Monitor only')];
+  if(d.nodes.some(x=>x.selectedName))pieces.push(T('订阅 ','Feed ')+d.nodes.filter(x=>x.selectedName).length+' / '+d.nodes.length);
+  else pieces.push(d.nodes.length+T(' 个节点',' nodes'));
+  pieces.push(T('本地 ','Local ')+new Date(s.at*1000).toLocaleTimeString(zh?'zh-CN':'en-GB',{hour12:false}));
+  detail.textContent=pieces.join(' · ');
+  trend.hidden=!marks;
+  const passed=Array.from(marks).filter(c=>c==='+').length;
+  first.textContent=T('最近首测通过','First checks passed');
+  last.textContent=passed+' / '+marks.length;
+  bars.replaceChildren(...Array.from(marks.padStart(60),c=>el('i',c==='+'?'ok':c==='-'?'miss':'')));
+  bars.title=T('每格一次首测，橙色表示首测失败，右侧最新','One initial check per bar. Orange indicates failure. Latest on right.');
+ }
+ let busy=false;
+ async function poll(){
+  if(busy||document.hidden||!tile.isConnected)return;
+  if($('#indicators [data-indicator="poll-status"][data-style="inactive"]')){
+   clear(T('刷新已暂停','Paused'),T('恢复页面刷新后更新','Resume page refresh to update'));return;
+  }
+  busy=true;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+  try{
+   const url=new URL(item.a.href);url.pathname=url.pathname.replace(/\/$/,'')+'/status';
+   const res=await fetch(url,{mode:'same-origin',cache:'no-store',signal:controller.signal});
+   if(!res.ok)throw Error();
+   update(await res.json());
+  }catch{clear(T('读取失败','Unavailable'),T('暂时无法读取检测结果','Unable to read checks'))}
+  finally{clearTimeout(timer);busy=false}
+ }
+ document.addEventListener('visibilitychange',poll);
+ setInterval(poll,15000);
+ return {tile,poll};
+}
 function overview(services,link){
  const view=$('#view');if(!view)return;
  const dash=el('section','et-dashboard');
@@ -158,14 +221,18 @@ function overview(services,link){
  services.forEach(i=>apps.append(link(i,true)));
  const fields=[0,2,3,5,6,8].map((n,i)=>{
    const row=el('div','et-row'),v=el('span');
-   row.append(el('span','',zh?['主机名','处理器','目标平台','内核版本','本地时间','平均负载'][i]:['Hostname','Processor','Target','Kernel','Local time','Load'][i]),v);
+   row.append(el('span','',zh?['主机名','处理器','目标平台','内核版本','路由器时间','平均负载'][i]:['Hostname','Processor','Target','Kernel','Router time','Load'][i]),v);
    info.append(row);return {n,v}
  });
  split.append(info);if(services.length)split.append(apps);
  const button=el('button','et-details',T('完整系统状态','Full status'));button.type='button';button.append(icon('chevron'));
  button.setAttribute('aria-controls','view');button.setAttribute('aria-expanded','false');
  button.onclick=()=>{button.setAttribute('aria-expanded',String(view.classList.toggle('et-expanded')))};
- dash.append(hero,cards,split,button);
+ const guardian=services.find(i=>i.code==='passwall_guardian');
+ const health=guardian&&healthCard(guardian);
+ dash.append(hero,cards);
+ if(health)dash.append(health.tile);
+ dash.append(split,button);
  function sync(){
   const sections=all(':scope > .cbi-section',view);
   if(sections.length<3)return;
@@ -185,7 +252,7 @@ function overview(services,link){
     value.textContent=Number.isFinite(pct)?pct+'%':'—';sub.textContent=text.split(' (')[0];
     bar.style.setProperty('--pct',(Math.max(0,Math.min(100,pct||0)))+'%');
   });
-  if(!dash.isConnected){view.before(dash);body.classList.add('et-overview')}
+  if(!dash.isConnected){view.before(dash);body.classList.add('et-overview');health?.poll()}
  }
  new MutationObserver(sync).observe(view,{childList:true,subtree:true,characterData:true});sync()
 }

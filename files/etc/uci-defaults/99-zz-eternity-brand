@@ -17,7 +17,7 @@ if [ -f "$guardian" ] && grep -q 'data-tab=' "$guardian"; then
 fi
 if [ -f "$header" ] && [ -s "$assets/shell.css" ] && [ -s "$assets/shell.js" ] && ! grep -q '/eternity/shell.js' "$header"; then
  sed -i '/<\/head>/i\
-  <link rel="stylesheet" href="/luci-static/eternity/shell.css?v=4">\
-  <script defer src="/luci-static/eternity/shell.js?v=4"></script>' "$header"
+  <link rel="stylesheet" href="/luci-static/eternity/shell.css?v=5">\
+  <script defer src="/luci-static/eternity/shell.js?v=5"></script>' "$header"
 fi
 exit 0
