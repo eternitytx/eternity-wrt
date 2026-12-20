@@ -33,7 +33,7 @@ mkdir -p packages
 pw=https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.13-1
 fetch "$pw/25.12+_luci-app-passwall-26.12.13-r1.apk" packages/luci-app-passwall-26.12.13-r1.apk 4e499b6b78848e497c1d2d227cfcc08e4d8567843c86046b67246d7c3e0e7290
 fetch "$pw/25.12+_luci-i18n-passwall-zh-cn-26.12.13.apk" packages/luci-i18n-passwall-zh-cn-26.12.13.apk ac32f51d4fd00d8faba98fdd80e642e062d8c5b5385c34229a0be2474120b8be
-revision=8dfa80e304f3f12bf6620fa639e3389d177c52ee
+revision=590a7472bae5686cc5702d09833ff0c3a53a810d
 src="$work/guardian"
 git init -q "$src"
 git -C "$src" fetch --depth=1 https://github.com/eternitytx/luci-app-passwall-guardian.git "$revision"
@@ -45,7 +45,7 @@ docker run --rm -v "$src:/src" -w /src alpine:3.23 sh -ec '
   chown -R 0:0 root
   python3 tools/package.py apk
   apk verify --allow-untrusted dist/*.apk'
-cp "$src/dist/luci-app-passwall-guardian-0.3.0-r1.apk" packages/
+cp "$src/dist/luci-app-passwall-guardian-0.4.0-r1.apk" packages/
 argon=https://github.com/jerrykuku/luci-theme-argon/releases/download/v3.2.2
 fetch "$argon/luci-theme-argon-3.2.2-r1.apk" packages/luci-theme-argon-3.2.2-r1.apk acd55dc750842c408e707972c5bf5d7680122898f1a03028eecd95f169478dbc
 fetch "$argon/luci-app-argon-config-3.2.2-r1.apk" packages/luci-app-argon-config-3.2.2-r1.apk 2a3a2274c4c48b34b5d0df086fe3dd76a8b924f56eec92da8f3686c803ae5bc5
