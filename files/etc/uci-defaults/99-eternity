@@ -1,0 +1,12 @@
+#!/bin/sh
+uci set system.@system[0].hostname='ETERNITY-Wrt'
+uci set luci.main.lang='zh_cn'
+uci set dhcp.lan.ignore='1'
+uci set dhcp.lan.ra='disabled'
+uci set dhcp.lan.dhcpv6='disabled'
+uci set network.lan.ipaddr='192.168.77.1'
+uci commit network
+uci commit dhcp
+uci commit luci
+uci commit system
+exit 0
