@@ -25,6 +25,20 @@ for device in $(uci show network | sed -n 's/^network\.\([^=]*\)=device$/\1/p');
  uci -q delete "network.$device.ports"
  uci add_list "network.$device.ports=eth0"
 done
+# Only drop the stock WAN zone and its rules from a pristine firewall.
+if [ -f /rom/etc/config/firewall ] && cmp -s /rom/etc/config/firewall /etc/config/firewall &&
+   [ -z "$(uci changes firewall)" ]; then
+ for type in rule forwarding zone; do
+  for section in $(uci show firewall | sed -n "s/^firewall\.\([^=]*\)=$type\$/\1/p" | sort -rn -t '[' -k2); do
+   case "$type" in
+    zone) [ "$(uci -q get "firewall.$section.name")" = wan ] || continue ;;
+    rule) [ "$(uci -q get "firewall.$section.src")" = wan ] || continue ;;
+    forwarding) [ "$(uci -q get "firewall.$section.dest")" = wan ] || continue ;;
+   esac
+   uci delete "firewall.$section"
+  done
+ done
+fi
 for zone in $(uci show firewall | sed -n 's/^firewall\.\([^=]*\)=zone$/\1/p');do
  [ "$(uci -q get "firewall.$zone.name")" = lan ] || continue
  uci set "firewall.$zone.masq=1"

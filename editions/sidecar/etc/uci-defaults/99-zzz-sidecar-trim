@@ -1,0 +1,19 @@
+#!/bin/sh
+[ "$(cat /etc/eternity-edition)" = sidecar ] || exit 0
+# Keep custom hardware settings when upgrading an existing installation.
+if uci -q show system | grep -Eq '=(led|gpio_switch)$' ||
+   uci -q show wireless | grep -q '=wifi-device$' ||
+   uci -q show network | grep -Eq '=(dsl|atm-bridge)$'; then
+ logger -t sidecar 'Retaining configured hardware support'
+ exit 0
+fi
+ucode /usr/libexec/eternity-sidecar-trim.uc || exit 1
+for service in led gpio_switch; do
+ if [ -x "/etc/init.d/$service" ] && "/etc/init.d/$service" enabled; then
+  "/etc/init.d/$service" disable || exit 1
+ fi
+done
+for file in /etc/hotplug.d/leds/00-init /etc/init.d/led /etc/init.d/gpio_switch /tmp/luci-indexcache*; do
+ [ ! -f "$file" ] || rm "$file" || exit 1
+done
+exit 0
