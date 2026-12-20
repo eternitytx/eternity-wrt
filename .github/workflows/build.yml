@@ -1,0 +1,31 @@
+name: ETERNITY Wrt
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['build.sh', 'files/**', 'keys/**', '.github/workflows/build.yml']
+  schedule:
+    - cron: '17 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check upstream
+        run: |
+          curl -fsSL --retry 3 https://downloads.openwrt.org/.versions.json | jq -r '.stable_version'
+          curl -fsSL --retry 3 https://api.github.com/repos/Openwrt-Passwall/openwrt-passwall/releases/latest | jq -r '.tag_name'
+      - name: Build and verify
+        run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eternity-x86-64
+          path: out/
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
