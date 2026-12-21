@@ -37,7 +37,7 @@ guardian_package() {
   local edition=$1 revision src="$work/guardian-$1"
   case "$edition" in
     full) revision=9187cf4ff3fe68e3b1adce4d6c2e7c1fab4fa543 ;;
-    sidecar) revision=ef15a80fdadd6fea29b896aca3f555838c8fb45e ;;
+    sidecar) revision=9016a310c4f038f8147970b0f0bca32f178d70c0 ;;
     *) return 2 ;;
   esac
 git init -q "$src"
@@ -69,7 +69,7 @@ esac
 for edition in $editions; do
   echo "Building $edition"
   guardian_version=0.4.1-r1
-  if [[ $edition == sidecar ]]; then guardian_version=0.4.2-r2; fi
+  if [[ $edition == sidecar ]]; then guardian_version=0.4.2-r3; fi
   guardian_package "$edition"
   files="$work/files-$edition"
   cp -a "$root/files" "$files"
