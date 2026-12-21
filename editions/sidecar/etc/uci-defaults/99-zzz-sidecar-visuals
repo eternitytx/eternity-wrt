@@ -1,0 +1,9 @@
+#!/bin/sh
+# One stylesheet for both Sidecar views, without modifying the standalone package.
+[ "$(cat /etc/eternity-edition)" = sidecar ] || exit 0
+view=/usr/lib/lua/luci/view/passwall_guardian.htm
+[ -f "$view" ] || exit 1
+grep -q 'eternity-center/center.css' "$view" && exit 0
+sed -i '/guardian\.css/a\
+<link rel="stylesheet" href="<%=resource%>/../eternity-center/center.css?v=4">' "$view" || exit 1
+grep -q 'eternity-center/center.css' "$view"

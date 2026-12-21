@@ -58,7 +58,7 @@
     return fetch(BASE + '/data', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (d) { state.loading=false;state.data = normalize(d); render(); })
-      .catch(function (e) { if (!state.data) root.innerHTML = '<div class="ec-header"><h1>网络中心</h1></div><div class="ec-card ec-bad">加载失败：' + esc(e.message) + '</div>'; })
+      .catch(function (e) { if (!state.data) root.innerHTML = '<div class="ec-header"><div class="ec-title" role="heading" aria-level="1">'+icon('network')+'网络中心</div></div><div class="ec-card ec-bad">加载失败：' + esc(e.message) + '</div>'; })
       .then(function () { state.loading = false; });
   }
   function normalize(d) {
@@ -82,14 +82,23 @@
     if (!c) return '<span class="ec-mute">—</span>';
     return c.ok ? '<span class="ec-ok">正常</span>' : '<span class="ec-bad">异常 '+esc(c.code||'')+'</span>';
   }
+  function icon(id) {
+    const shapes={
+      network:'M2 8a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0M12 20h.01',
+      quality:'M2 12h5l3-8 4 16 3-8h5',
+      traffic:'M4 20V11M12 20V4M20 20V8',
+      exit:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M2 12H22M12 2C6 7 6 17 12 22C18 17 18 7 12 2'
+    };
+    return '<svg class="ec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="'+shapes[id]+'"/></svg>';
+  }
   function renderHeader() {
     return '<div class="ec-header">' +
-      '<h1>网络中心</h1>' +
+      '<div class="ec-title" role="heading" aria-level="1">'+icon('network')+'网络中心</div>' +
       '<button class="ec-btn" id="ec-refresh"' + (state.loading ? ' disabled' : '') + '>' + (state.loading ? '刷新中…' : '刷新') + '</button>' +
       '</div>' +
       '<div class="ec-tabs">' +
       TABS.map(function (t) {
-        return '<button class="ec-btn' + (state.tab === t.id ? ' ec-active' : '') + '" data-tab="' + t.id + '">' + esc(t.label) + '</button>';
+        return '<button class="ec-btn' + (state.tab === t.id ? ' ec-active' : '') + '" aria-pressed="' + (state.tab===t.id) + '" data-tab="' + t.id + '">' + icon(t.id) + esc(t.label) + '</button>';
       }).join('') +
       '</div>';
   }
@@ -99,13 +108,13 @@
     var checks = last && last.checks || {};
     var cards = '<div class="ec-grid ec-overview">' + TARGETS.map(function(t) {
       var c=checks[t.k];
-      return '<button class="ec-card ec-point'+(state.target===t.k?' ec-selected':'')+'" data-target="'+t.k+'"><span class="ec-row"><strong>'+t.label+'</strong>'+checkLabel(c)+'</span><span class="ec-big">'+fmtMs(c && c.ms)+'</span><span class="ec-mute">'+rate(t.k)+(c && c.loss!=null?' · 丢包 '+Number(c.loss)+'%':'')+'</span></button>';
+      return '<button class="ec-card ec-point'+(state.target===t.k?' ec-selected':'')+'" aria-pressed="'+(state.target===t.k)+'" data-target="'+t.k+'"><span class="ec-row"><strong>'+t.label+'</strong>'+checkLabel(c)+'</span><span class="ec-big">'+fmtMs(c && c.ms).replace(' ms',' <span class="ec-unit">ms</span>')+'</span><span class="ec-mute">'+rate(t.k)+(c && c.loss!=null?' · 丢包 '+Number(c.loss)+'%':'')+'</span></button>';
     }).join('')+'</div>';
     var advice = last && last.advice ? '<div class="ec-card"><strong>诊断建议</strong><div class="ec-mute">' + esc(last.advice) + '</div></div>' : '';
 
-    return '<div class="ec-card ec-row"><strong>最近 24 小时 · 每 5 分钟采样</strong><span class="ec-mute">'+(last?esc(fmtAt(last.at)):'等待首轮采样')+'</span></div>'+cards+
+    return '<div class="ec-row"><strong>最近 24 小时 · 每 5 分钟采样</strong><span class="ec-mute">'+(last?esc(fmtAt(last.at)):'等待首轮采样')+'</span></div>'+cards+
       '<div class="ec-card"><h3>'+TARGETS.find(t=>t.k===state.target).label+' · 耗时趋势</h3>'+chartSvg(h,state.target)+
-      '<p class="ec-mute">点击上方卡片切换。网关取 4 次 Ping 均值，DNS 查询 chatgpt.com。国内和国际使用默认路由访问百度和 example.com。四个应用通过 PassWall 请求 robots.txt，耗时包含建立连接和等待响应，HTTP 2xx 或 3xx 记为通过。</p></div>'+advice;
+      '<p class="ec-mute">网关取 4 次 Ping 均值，DNS 查询 chatgpt.com。国内、国际走默认路由，四个应用走 PassWall，HTTP 2xx 或 3xx 记为通过。</p></div>'+advice;
   }
   function rate(k) {
     var all=state.data.history.map(h=>(h.checks||{})[k]).filter(Boolean);
@@ -114,27 +123,27 @@
   }
   function chartSvg(history, key) {
     var pts = [];
-    var now = history.length ? history[history.length-1].at : Date.now() / 1000, from = now - 86400;
+    var now = history.length ? history[history.length-1].at : Date.now() / 1000, span = Math.min(86400,Math.max(1800,now-(history[0]?.at||now))), from = now-span;
     history.forEach(function (h) {
       var c = h.checks && h.checks[key];
       if (c && c.ok && c.ms != null && Number(h.at) >= from) pts.push([Number(h.at), Number(c.ms)]);
     });
-    var W = 640, H = 220, PL = 44, PR = 12, PT = 12, PB = 24;
+    var W = Math.max(300,Math.floor(root.clientWidth-80)), H = 178, PL = 46, PR = 22, PT = 12, PB = 24;
     if (!pts.length) return '<div class="ec-mute">该目标最近 24 小时无延迟数据</div>';
     var max = 0;
     pts.forEach(function (p) { if (p[1] > max) max = p[1]; });
-    max = Math.max(10, max * 1.1);
-    function x(t) { return PL + (t - from) / 86400 * (W - PL - PR); }
+    max = Math.max(1, max * 1.1);
+    function x(t) { return PL + (t - from) / span * (W - PL - PR); }
     function y(v) { return PT + (1 - v / max) * (H - PT - PB); }
     var path = pts.map(function (p, i) { return (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1); }).join(' ');
     var grid = [0, 0.25, 0.5, 0.75, 1].map(function (f) {
       var yy = y(max * f);
       return '<line x1="' + PL + '" y1="' + yy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + yy.toFixed(1) + '" stroke="var(--ec-line)" stroke-dasharray="3 4"/>' +
-        '<text x="' + (PL - 6) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="10" fill="var(--ec-mute)">' + Math.round(max * f) + '</text>';
+        '<text x="' + (PL - 6) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="var(--ec-mute)">' + Number((max * f).toFixed(1)) + '</text>';
     }).join('');
     var labels = [-24, -18, -12, -6, 0].map(function (hh) {
-      var t = now + hh * 3600, xx = x(t);
-      return '<text x="' + xx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="var(--ec-mute)">' + (hh === 0 ? '现在' : hh + 'h') + '</text>';
+      var t = now + hh * span / 24, xx = x(t);
+      return '<text x="' + xx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" fill="var(--ec-mute)">' + (hh === 0 ? '最近' : new Date(t*1000).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})) + '</text>';
     }).join('');
     var lastPt = pts[pts.length - 1];
     var dots = pts.map(function (p) {
