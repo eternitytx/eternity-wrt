@@ -44,7 +44,7 @@ Sidecar 使用第一张网卡 `eth0`。在隔离网络设置与现有 LAN 同网
 
 ## 构建与更新
 
-在 Ubuntu 24.04 x86_64 上执行 `bash build.sh`，结果在 `out/full/` 和 `out/sidecar/`。也可执行 `EDITION=sidecar bash build.sh` 或 `EDITION=full bash build.sh` 单独构建。每周及手动触发 GitHub Actions，检查上游版本并重新组装镜像。构建需要 Git 和 Docker。ImageBuilder、PassWall 和 Argon 发布包通过固定 SHA256 校验。Full 使用 Guardian 0.4.1（9187cf4），Sidecar 使用 Guardian 0.4.2（a97d89d），测试后打包。其余软件包随签名仓库更新，构建结果可能变化。固件不自动刷写，历史构建保留 30 天。磁盘镜像可用于新建虚拟机或对应启动模式的 x86 升级测试，跨版本迁移建议新建虚拟机，保留旧磁盘回退。
+在 Ubuntu 24.04 x86_64 上执行 `bash build.sh`，结果在 `out/full/` 和 `out/sidecar/`。也可执行 `EDITION=sidecar bash build.sh` 或 `EDITION=full bash build.sh` 单独构建。每周及手动触发 GitHub Actions，检查上游版本并重新组装镜像。构建需要 Git 和 Docker。ImageBuilder、PassWall 和 Argon 发布包通过固定 SHA256 校验。Full 使用 Guardian 0.4.1（9187cf4），Sidecar 使用 Guardian 0.4.2-r2（ef15a80），测试后打包。其余软件包随签名仓库更新，构建结果可能变化。固件不自动刷写，历史构建保留 30 天。磁盘镜像可用于新建虚拟机或对应启动模式的 x86 升级测试，跨版本迁移建议新建虚拟机，保留旧磁盘回退。
 
 - [OpenWrt 官方下载](https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/)
 - [PassWall Releases](https://github.com/Openwrt-Passwall/openwrt-passwall/releases)
