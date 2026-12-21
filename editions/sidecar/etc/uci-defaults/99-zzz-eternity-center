@@ -1,16 +1,3 @@
 #!/bin/sh
 [ "$(cat /etc/eternity-edition)" = sidecar ] || exit 0
-f=/usr/share/passwall-guardian/engine.lua
-[ -f "$f" ] || exit 1
-if ! grep -q eternity_isolate "$f"; then
- [ "$(sha256sum "$f" | cut -d' ' -f1)" = 44ad0332ecb50e7a957f67ade2c5f38c5171210131844517c8e387ee925b1b4d ] || exit 1
- sed '/local pool=paid and C.order(inv.nodes,inv.active,cfg,true) or regular/a\
-   local ok_isolate,filtered=pcall(function()\
-    if not R.load("/etc/eternity-isolation.json",{}).enabled then return pool end\
-    local eternity_isolate=dofile("/usr/share/eternity-center/isolate.lua")\
-    return eternity_isolate(pool,s)\
-   end)\
-   if ok_isolate and type(filtered)=="table" then pool=filtered end' "$f" > "$f.center" || exit 1
- grep -q eternity_isolate "$f.center" && lua -e 'assert(loadfile("/usr/share/passwall-guardian/engine.lua.center"))' && mv "$f.center" "$f" || exit 1
-fi
 /etc/init.d/eternity-center enable

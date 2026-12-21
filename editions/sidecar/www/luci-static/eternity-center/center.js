@@ -8,7 +8,6 @@
 
   var TABS = [
     { id: 'quality', label: '网络质量' },
-    { id: 'guardian', label: 'Guardian Pro' },
     { id: 'traffic', label: '流量分析' },
     { id: 'exit', label: '出口身份' }
   ];
@@ -65,9 +64,6 @@
   function normalize(d) {
     d = d && typeof d === 'object' ? d : {};
     d.history = Array.isArray(d.history) ? d.history : [];
-    d.guardian = d.guardian && typeof d.guardian === 'object' ? d.guardian : {};
-    d.guardian.nodes = Array.isArray(d.guardian.nodes) ? d.guardian.nodes : [];
-    d.guardian.providers = Array.isArray(d.guardian.providers) ? d.guardian.providers : [];
     d.traffic = d.traffic && typeof d.traffic === 'object' ? d.traffic : {};
     d.traffic.devices = Array.isArray(d.traffic.devices) ? d.traffic.devices : [];
     d.traffic.connections = Array.isArray(d.traffic.connections) ? d.traffic.connections : [];
@@ -116,20 +112,6 @@
     var ok=all.filter(c=>c.ok).length;
     return all.length?(100*ok/all.length).toFixed(1)+'% · '+ok+'/'+all.length:'等待采样';
   }
-  function scores() {
-    const id=state.data.guardian.active;
-    const rows=state.data.history.filter(h=>id&&h.node===id);
-    let since=0;
-    for (const h of state.data.history) {
-      if(!id || h.node!==id || !h.checks?.chatgpt?.ok) since=0;
-      else if(!since) since=h.at;
-    }
-    return '<p class="ec-mute">当前节点的 ChatGPT 连续通过记录始于 '+(since?esc(fmtAt(since)):'暂无记录')+'，只统计采样时刻。</p><div class="ec-grid">'+TARGETS.slice(4).map(t=>{
-      const samples=rows.filter(h=>h.checks?.[t.k]), good=samples.filter(h=>h.checks[t.k].ok).length;
-      return '<div class="ec-card"><strong>'+t.label+'</strong><div>'+(samples.length?Math.round(100*good/samples.length)+' 分 · '+good+'/'+samples.length:'等待采样')+'</div></div>';
-    }).join('')+'</div>';
-  }
-
   function chartSvg(history, key) {
     var pts = [];
     var now = history.length ? history[history.length-1].at : Date.now() / 1000, from = now - 86400;
@@ -164,64 +146,6 @@
       dots +
       '<circle cx="' + x(lastPt[0]).toFixed(1) + '" cy="' + y(lastPt[1]).toFixed(1) + '" r="4" fill="var(--ec-accent)"/>' +
       '</svg></div>';
-  }
-
-  function renderGuardian() {
-    var g = state.data.guardian, nodes = g.nodes;
-    var active = g.active, worst = 100;
-    nodes.forEach(function (n) { if (n.unstable || n.id === active) worst = Math.min(worst, Number(n.score) || 0); });
-    var activeNode = nodes.filter(function (n) { return n.id === active; })[0];
-    var cards = nodes.slice().sort((a,b)=>Number(b.id===active)-Number(a.id===active)).slice(0,8).map(function (n) {
-      var cls = n.id === active ? ' ec-active' : '';
-      var hist = Array.isArray(n.history) ? n.history : [];
-      var best = n.id === (g.best && g.best.name) || n.name === (g.best && g.best.name);
-      return '<div class="ec-card ec-node' + cls + '">' +
-        '<div class="ec-row"><strong>' + esc(n.name) + '</strong>' +
-        (n.id === active ? '<span class="ec-ok">当前</span>' : '') +
-        (best ? '<span class="ec-ok">最优</span>' : '') +
-        (n.unstable ? '<span class="ec-bad">不稳定</span>' : '') + '</div>' +
-        '<div class="ec-mute">' + esc(n.provider || '') + ' · 连续通过次数 ' + esc(n.streak || 0) + '</div>' +
-        '<div class="ec-big">' + esc(n.score != null ? n.score : '—') + '</div>' +
-        '<div class="ec-mute">评分 · 样本 ' + esc(n.good || 0) + '/' + esc(n.n || 0) + '</div>' +
-        '<div class="ec-mini">' + nodeHistorySvg(hist) + '</div>' +
-        '</div>';
-    }).join('') || '<div class="ec-mute">暂无节点</div>';
-
-    var providers = g.providers.slice().sort(function (a, b) { return (b.rate || 0) - (a.rate || 0); }).map(function (p) {
-      return '<tr><td>' + esc(p.name) + '</td><td>' + (Math.round((p.rate || 0) * 1000) / 10) + '%</td><td>' + esc(p.good || 0) + '/' + esc(p.n || 0) + '</td></tr>';
-    }).join('');
-    var ranking = nodes.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); }).map(function (n, i) {
-      return '<tr><td>' + (i + 1) + '</td><td>' + esc(n.name) + '</td><td class="ec-ok">' + esc(n.score != null ? n.score : '—') + '</td><td>' + esc(n.good || 0) + '/' + esc(n.n || 0) + '</td></tr>';
-    }).join('');
-
-    var iso = state.data.isolation ? 'checked' : '';
-    return '<div class="ec-card"><h3>当前节点 · 24 小时连通评分</h3>'+scores()+'<p class="ec-mute">评分按本节点站点探测通过率计算。隔离不影响手动切换和复测，复测通过后恢复。若一组候选全部被隔离，会按原策略重试。</p></div><div class="ec-card">' +
-      '<div class="ec-row"><strong>自动隔离</strong><label class="ec-row"><input type="checkbox" id="ec-isolate"' + iso + '> 连续 3 次失败后，自动切换时跳过该备用节点</label></div>' +
-      '<div class="ec-mute">当前：' + (activeNode ? esc(activeNode.name) : '<span class="ec-bad">无可用节点</span>') +
-      (g.best ? ' · 今日最佳（最近 30 条中的今日记录，至少 3 次） ' + esc(g.best.name) + '（平均 ' + esc(g.best.avg) + '）' : '') + '</div>' +
-      '</div>' +
-      '<div class="ec-grid">' + cards + '</div>' +
-      '<div class="ec-grid">' +
-      '<div class="ec-card"><h3>节点排名</h3><table class="ec-table"><thead><tr><th>#</th><th>节点</th><th>评分</th><th>正常/样本</th></tr></thead><tbody>' + (ranking || '<tr><td colspan="4" class="ec-mute">无数据</td></tr>') + '</tbody></table></div>' +
-      '<div class="ec-card"><h3>订阅通过率</h3><table class="ec-table"><thead><tr><th>来源</th><th>成功率</th><th>正常/样本</th></tr></thead><tbody>' + (providers || '<tr><td colspan="3" class="ec-mute">无数据</td></tr>') + '</tbody></table></div>' +
-      '</div>';
-  }
-
-  function nodeHistorySvg(hist) {
-    if (!hist || !hist.length) return '<div class="ec-mute">无历史</div>';
-    var W = 240, H = 60, P = 4;
-    var minS = 0, maxS = 100;
-    hist.forEach(function (h) { var s = Number(h[1]); if (!isNaN(s)) { minS = Math.min(minS, s); maxS = Math.max(maxS, s); } });
-    if (maxS - minS < 10) { minS = Math.max(0, maxS - 10); }
-    var t0 = Number(hist[0][0]), t1 = Number(hist[hist.length - 1][0]);
-    function x(t) { return t1 === t0 ? W / 2 : P + (t - t0) / (t1 - t0) * (W - 2 * P); }
-    function y(v) { return P + (1 - (v - minS) / Math.max(1,maxS - minS)) * (H - 2 * P); }
-    var path = hist.map(function (h, i) { return (i ? 'L' : 'M') + x(Number(h[0])).toFixed(1) + ' ' + y(Number(h[1])).toFixed(1); }).join(' ');
-    var lastH = hist[hist.length - 1];
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="ec-chart" preserveAspectRatio="none">' +
-      '<path d="' + path + '" fill="none" stroke="var(--ec-accent)" stroke-width="1.8" stroke-linejoin="round"/>' +
-      '<circle cx="' + x(Number(lastH[0])).toFixed(1) + '" cy="' + y(Number(lastH[1])).toFixed(1) + '" r="2.8" fill="var(--ec-accent)"><title>' + esc('评分 ' + lastH[1] + (lastH[2] ? ' · ' + lastH[2] : '')) + '</title></circle>' +
-      '</svg>';
   }
 
   function dailyPanel(d) {
@@ -319,7 +243,6 @@
     if (!state.data) return;
     var body = '';
     if (state.tab === 'quality') body = renderQuality();
-    else if (state.tab === 'guardian') body = renderGuardian();
     else if (state.tab === 'traffic') body = renderTraffic();
     else body = renderExit();
     root.innerHTML = '<div class="ec-wrap">' + renderHeader() + '<div class="ec-body">' + body + '</div></div>';
@@ -335,8 +258,6 @@
     root.querySelectorAll('[data-target]').forEach(function (b) {
       b.addEventListener('click', function () { state.target = b.getAttribute('data-target'); render(); });
     });
-    var iso = root.querySelector('#ec-isolate');
-    if (iso) iso.addEventListener('change', function () { postIsolate(iso.checked); });
     var probe = root.querySelector('#ec-probe');
     if (probe) probe.addEventListener('click', function () { confirmProbe(); });
     var rtcBtn = root.querySelector('#ec-rtc');
@@ -352,12 +273,6 @@
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: body.toString()
     }).then(async r=>{if (!r.ok || !(await r.json()).ok) throw Error('操作未完成，请稍后刷新重试');});
-  }
-
-  function postIsolate(enabled) {
-    postForm('/isolate', { enabled: enabled ? '1' : '0' })
-      .then(function () { return fetchData(); })
-      .catch(function (e) {render(); window.alert(e.message);});
   }
 
   function confirmProbe() {

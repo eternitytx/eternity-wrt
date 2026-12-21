@@ -44,7 +44,7 @@ Sidecar 使用第一张网卡 `eth0`。在隔离网络设置与现有 LAN 同网
 
 ## 构建与更新
 
-在 Ubuntu 24.04 x86_64 上执行 `bash build.sh`，结果在 `out/full/` 和 `out/sidecar/`。也可执行 `EDITION=sidecar bash build.sh` 或 `EDITION=full bash build.sh` 单独构建。每周及手动触发 GitHub Actions，检查上游版本并重新组装镜像。构建需要 Git 和 Docker。ImageBuilder、PassWall 和 Argon 发布包通过固定 SHA256 校验。Guardian 固定到 0.4.1 源码提交 9187cf4，测试后打包。其余软件包随签名仓库更新，构建结果可能变化。固件不自动刷写，历史构建保留 30 天。磁盘镜像可用于新建虚拟机或对应启动模式的 x86 升级测试，跨版本迁移建议新建虚拟机，保留旧磁盘回退。
+在 Ubuntu 24.04 x86_64 上执行 `bash build.sh`，结果在 `out/full/` 和 `out/sidecar/`。也可执行 `EDITION=sidecar bash build.sh` 或 `EDITION=full bash build.sh` 单独构建。每周及手动触发 GitHub Actions，检查上游版本并重新组装镜像。构建需要 Git 和 Docker。ImageBuilder、PassWall 和 Argon 发布包通过固定 SHA256 校验。Full 使用 Guardian 0.4.1（9187cf4），Sidecar 使用 Guardian 0.4.2（a97d89d），测试后打包。其余软件包随签名仓库更新，构建结果可能变化。固件不自动刷写，历史构建保留 30 天。磁盘镜像可用于新建虚拟机或对应启动模式的 x86 升级测试，跨版本迁移建议新建虚拟机，保留旧磁盘回退。
 
 - [OpenWrt 官方下载](https://downloads.openwrt.org/releases/25.12.7/targets/x86/64/)
 - [PassWall Releases](https://github.com/Openwrt-Passwall/openwrt-passwall/releases)
@@ -69,8 +69,9 @@ Sidecar 使用第一张网卡 `eth0`。在隔离网络设置与现有 LAN 同网
 在「服务 → 网络中心」查看。仅旁路由版内置，使用 LuCI 登录和权限检查。后台进程由 procd 管理，可通过 `/etc/init.d/eternity-center stop` 停止采样。
 
 - **网络质量**每 5 分钟检查网关、DNS、百度、example.com 和经 PassWall SOCKS5h 的 ChatGPT、Claude、Gemini、GitHub。只检查 HTTPS 响应，不验证账号或模型可用性。默认网络路径可能受透明代理规则影响。
-- **Guardian Pro** 按当前节点的站点采样计算分数，同时显示原 Guardian 的滚动评分、订阅排行和今日最佳。自动隔离默认关闭。启用后，同一备用节点连续 3 次失败会在自动切换时暂时跳过，复测通过后恢复。候选组全部失败时保留原有兜底行为。仅为已校验版本的 Guardian 引擎安装钩子，单独升级 Guardian 可能覆盖钩子。
 - **流量分析**读取 nlbwmon 周期统计和连接跟踪。约每 20 秒估算 IPv4 TCP 透明重定向增量，短连接、UDP 和计数器重置会导致漏计。单一出站与 Guardian 一致时按节点归集，目标地区按 chnroute 归类。DNS 排行复用同一浏览器的 AdGuard Home 登录，仅请求汇总统计。
 - **出口身份**只有手动确认才会向 ident.me、ipwho.is 和 whoami.akamai.net 查询，IP 归属查询会向服务商提供所查地址。网络类型按运营商名称推测。浏览器 WebRTC 测试单独调用 Google STUN。解析器和候选地址只供排查，不能单独判定泄漏。
 
-采样历史保存在内存目录 `/tmp/eternity-center`，重启清零。主机名、订阅、密钥和登录凭据不进入构建。使用 OpenWrt 的 Lua 5.1 和 luci.jsonc，在 `/usr/share/eternity-center` 目录下运行仓库的 `scripts/test-center.lua` 可离线验证估算、隔离和模拟出口数据。
+采样历史保存在内存目录 `/tmp/eternity-center`，重启清零。主机名、订阅、密钥和登录凭据不进入构建。使用 OpenWrt 的 Lua 5.1 和 luci.jsonc，在 `/usr/share/eternity-center` 目录下运行仓库的 `scripts/test-center.lua` 可离线验证估算和模拟出口数据。
+
+在「服务 → PassWall Guardian → 保障分析」查看当前节点站点评分、订阅和节点评分趋势。自动隔离位于 Guardian 的「策略设置」，默认关闭。连续 3 次失败的备用节点会在自动切换时暂时跳过，复测成功后恢复。

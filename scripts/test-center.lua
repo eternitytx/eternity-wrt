@@ -19,12 +19,6 @@ a=check(a,t+120,20,10,130,130)
 a=check(a,t+86400,20,10,0,130)
 a=check(a,t+86400*15,20,10,0,0)
 print("proxy fixture OK")
-local fn=dofile('isolate.lua')
-local a,b={id='a'},{id='b'}
-local s={samples={a={-1,-1,-1},b={-1,1,-1}}}
-assert(#fn({a,b},s)==1 and fn({a,b},s)[1]==b and #fn({a},s)==1)
-s.samples.a[4]=100
-assert(#fn({a,b},s)==2)
 local region=dofile('region.lua')
 local path=os.tmpname()
 local file=assert(io.open(path,'w'))

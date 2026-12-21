@@ -33,8 +33,13 @@ mkdir -p packages
 pw=https://github.com/Openwrt-Passwall/openwrt-passwall/releases/download/26.12.13-1
 fetch "$pw/25.12+_luci-app-passwall-26.12.13-r1.apk" packages/luci-app-passwall-26.12.13-r1.apk 4e499b6b78848e497c1d2d227cfcc08e4d8567843c86046b67246d7c3e0e7290
 fetch "$pw/25.12+_luci-i18n-passwall-zh-cn-26.12.13.apk" packages/luci-i18n-passwall-zh-cn-26.12.13.apk ac32f51d4fd00d8faba98fdd80e642e062d8c5b5385c34229a0be2474120b8be
-revision=9187cf4ff3fe68e3b1adce4d6c2e7c1fab4fa543
-src="$work/guardian"
+guardian_package() {
+  local edition=$1 revision src="$work/guardian-$1"
+  case "$edition" in
+    full) revision=9187cf4ff3fe68e3b1adce4d6c2e7c1fab4fa543 ;;
+    sidecar) revision=a97d89d6d774b6d507878214ee1b2a84b7b72f26 ;;
+    *) return 2 ;;
+  esac
 git init -q "$src"
 git -C "$src" fetch --depth=1 https://github.com/eternitytx/luci-app-passwall-guardian.git "$revision"
 git -C "$src" checkout -q --detach FETCH_HEAD
@@ -45,7 +50,8 @@ docker run --rm -v "$src:/src" -w /src alpine:3.23 sh -ec '
   chown -R 0:0 root
   python3 tools/package.py apk
   apk verify --allow-untrusted dist/*.apk'
-cp "$src/dist/luci-app-passwall-guardian-0.4.1-r1.apk" packages/
+  cp "$src/dist/luci-app-passwall-guardian-$guardian_version.apk" packages/
+}
 argon=https://github.com/jerrykuku/luci-theme-argon/releases/download/v3.2.2
 fetch "$argon/luci-theme-argon-3.2.2-r1.apk" packages/luci-theme-argon-3.2.2-r1.apk acd55dc750842c408e707972c5bf5d7680122898f1a03028eecd95f169478dbc
 fetch "$argon/luci-app-argon-config-3.2.2-r1.apk" packages/luci-app-argon-config-3.2.2-r1.apk 2a3a2274c4c48b34b5d0df086fe3dd76a8b924f56eec92da8f3686c803ae5bc5
@@ -62,6 +68,9 @@ case "${EDITION:-both}" in
 esac
 for edition in $editions; do
   echo "Building $edition"
+  guardian_version=0.4.1-r1
+  if [[ $edition == sidecar ]]; then guardian_version=0.4.2-r1; fi
+  guardian_package "$edition"
   files="$work/files-$edition"
   cp -a "$root/files" "$files"
   if [[ $edition == sidecar ]]; then cp -a "$root/editions/sidecar/." "$files/"; fi
@@ -80,9 +89,11 @@ for edition in $editions; do
   (
     cd "$out"
     check_edition "$edition" *.manifest
+    grep -F "luci-app-passwall-guardian - $guardian_version" *.manifest
     grep -F "kernel - $kernel" *.manifest
     gzip -t *.img.gz
     for f in *.img.gz *.manifest; do mv "$f" "eternity-$edition-$f"; done
     sha256sum *.img.gz *.manifest > SHA256SUMS
   )
+  rm "packages/luci-app-passwall-guardian-$guardian_version.apk"
 done
