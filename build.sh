@@ -6,7 +6,7 @@ case "${CHANNEL:-snapshot}" in
   snapshot)
     target=https://downloads.openwrt.org/snapshots/targets/x86/64
     ib=openwrt-imagebuilder-x86-64.Linux-x86_64
-    digest=641ee59a164d74ab89e0cfc167f199c47bdd2054b188bc7d6748e7c226528baf
+    digest=9142bccdfc1d93769f01c75a3cf2322bc37728912985899795dd88823726ce50
     kernel=6.18.68
     ;;
   stable)
