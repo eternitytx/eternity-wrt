@@ -255,6 +255,15 @@
     else if (state.tab === 'traffic') body = renderTraffic();
     else body = renderExit();
     root.innerHTML = '<div class="ec-wrap">' + renderHeader() + '<div class="ec-body">' + body + '</div></div>';
+    // Keep compact records in sync with the real headers, including after refresh.
+    root.querySelectorAll('.ec-table').forEach(function (table) {
+      var headings = table.querySelectorAll('thead th');
+      table.querySelectorAll('tbody tr').forEach(function (row) {
+        Array.from(row.cells).forEach(function (cell, i) {
+          if (cell.colSpan === 1 && headings[i]) cell.dataset.label = headings[i].textContent;
+        });
+      });
+    });
     bind();
   }
 

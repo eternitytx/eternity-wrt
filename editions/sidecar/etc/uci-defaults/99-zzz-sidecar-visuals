@@ -1,9 +1,18 @@
 #!/bin/sh
-# One stylesheet for both Sidecar views, without modifying the standalone package.
+# One stylesheet for the Sidecar views, without modifying the standalone package.
 [ "$(cat /etc/eternity-edition)" = sidecar ] || exit 0
+head=/usr/share/ucode/luci/template/themes/argon/head.ut
+if [ -f "$head" ] && ! grep -q 'eternity-center/plugins.css' "$head"; then
+ sed -i '/<\/head>/i\
+  <link rel="stylesheet" href="/luci-static/eternity-center/plugins.css?v=1">' "$head" || exit 1
+ grep -q 'eternity-center/plugins.css' "$head" || exit 1
+fi
 view=/usr/lib/lua/luci/view/passwall_guardian.htm
 [ -f "$view" ] || exit 1
-grep -q 'eternity-center/center.css' "$view" && exit 0
+if grep -q 'eternity-center/center.css' "$view"; then
+ sed -i 's/center.css?v=4"/center.css?v=5"/g' "$view"
+ exit $?
+fi
 sed -i '/guardian\.css/a\
-<link rel="stylesheet" href="<%=resource%>/../eternity-center/center.css?v=4">' "$view" || exit 1
+<link rel="stylesheet" href="<%=resource%>/../eternity-center/center.css?v=5">' "$view" || exit 1
 grep -q 'eternity-center/center.css' "$view"

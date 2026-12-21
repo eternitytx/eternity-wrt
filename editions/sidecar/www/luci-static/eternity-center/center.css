@@ -145,3 +145,30 @@ html[data-argon-mode=dark] #maincontent :is(#pwg,#ec){
  #maincontent #pwg #pg-panel-diagnostics .pg-card .pg-trace i{height:6px}
  #maincontent #pwg .pg-regions .pg-top span{font-size:12px}
 }
+
+/* Override the older metrics shell, including its body[data-page] specificity. */
+body[data-page] #maincontent :is(#pwg,#ec){border-radius:18px}
+#maincontent #ec .ec-card:has(.ec-table){container-type:inline-size}
+@container (max-width:760px){
+ #maincontent #ec .ec-table,#maincontent #ec .ec-table tbody{display:block;width:100%;min-width:0}
+ #maincontent #ec .ec-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #maincontent #ec .ec-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px 0;border-top:1px solid var(--rule)}
+ #maincontent #ec .ec-table tbody tr:first-child{border:0;padding-top:2px}
+ #maincontent #ec .ec-table tbody td{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:0;border:0}
+ #maincontent #ec .ec-table td:first-child,#maincontent #ec .ec-table tr:has(td:nth-child(6)) td:nth-child(2){grid-column:1/-1}
+ #maincontent #ec .ec-table td:first-child{font-weight:650}
+ #maincontent #ec .ec-table td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:12px;font-weight:450}
+ #maincontent #ec .ec-table td .ec-mute{display:inline-block}
+}
+/* Three-column connection logs can keep their header in a half-width desktop card. */
+@container (min-width:410px) and (max-width:760px){
+ #maincontent #ec .ec-table:has(th:nth-child(3):last-child){
+  display:table;table-layout:fixed;
+  & thead{position:static;clip-path:none;width:auto;height:auto}
+  & tbody{display:table-row-group}
+  & tbody tr{display:table-row}
+  & tbody td{display:table-cell;padding:7px 5px;font-weight:400}
+  & td[data-label]::before{display:none}
+  & th:last-child{width:65px}
+ }
+}
