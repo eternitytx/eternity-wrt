@@ -1,0 +1,20 @@
+#!/bin/sh
+[ "$(cat /etc/eternity-edition)" = sidecar ] || exit 0
+# Only adjust LuCI routes. Do not touch UCI, fw4, ACLs or view assets.
+ucode -e '
+import { readfile, writefile, chmod, rename } from "fs";
+let path = "/usr/share/luci/menu.d/luci-app-firewall.json";
+let menu = json(readfile(path));
+let prefix = "admin/network/firewall/";
+assert(menu[prefix + "zones"] && menu[prefix + "rules"], "Unexpected firewall menu");
+if (!menu[prefix + "forwards"] && !menu[prefix + "snats"]) exit(0);
+delete menu[prefix + "forwards"];
+delete menu[prefix + "snats"];
+let output = sprintf("%J", menu) + "\n";
+let tmp = path + ".new";
+assert(writefile(tmp, output) == length(output) && chmod(tmp, 0644) && rename(tmp, path), path);
+' || exit 1
+for index in /tmp/luci-indexcache*; do
+ [ ! -f "$index" ] || rm "$index" || exit 1
+done
+exit 0
