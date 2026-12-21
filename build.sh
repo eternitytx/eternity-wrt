@@ -89,6 +89,9 @@ for edition in $editions; do
   (
     cd "$out"
     check_edition "$edition" *.manifest
+    if [[ $edition == sidecar ]]; then
+      grep '^qemu-ga - ' *.manifest || { echo "Missing qemu-ga ($edition)"; exit 1; }
+    fi
     grep -F "luci-app-passwall-guardian - $guardian_version" *.manifest
     grep -F "kernel - $kernel" *.manifest
     gzip -t *.img.gz

@@ -17,6 +17,8 @@ Sidecar 的 DNS 页面仍使用 `/etc/config/dhcp`。BusyBox、dnsmasq-full 和 
 
 Sidecar 保留完整 PassWall（含服务端）、Guardian、Tailscale、AdGuard Home 和原生 IPv6。镜像不含 LuCI 的 IPv6 隧道协议包、Amazon ENA、AMD XGBE、Broadcom BNX2/TG3 和 NVIDIA forcedeth 驱动。需要这些网卡时请选 Full。首次启动会清理原厂防火墙的 WAN 区域及关联规则，保留已修改的防火墙配置中的 WAN 规则。未配置无线、LED、GPIO 或 DSL 时，会移除相关 LuCI 页面及 LED、GPIO 启动脚本。
 
+Sidecar 预装并默认启用 QEMU Guest Agent（`qemu-ga`）。Unraid / libvirt 需要 VirtIO 串口控制器和名为 `org.qemu.guest_agent.0` 的通道，见 [虚拟机模板](scripts/lab.xml)。在宿主机上用 `virsh domifaddr <虚拟机名称> --source agent` 验证。没有 VirtIO 端口的实体机启动时会跳过该服务。
+
 Sidecar 的防火墙页面保留常规设置、通信规则和 IP 集合，隐藏端口转发与 NAT 规则编辑入口。已有转发和地址伪装规则继续生效。单独升级 luci-app-firewall 可能恢复这两个入口。
 
 Sidecar 使用第一张网卡 `eth0`。在隔离网络设置与现有 LAN 同网段的空闲静态地址，将网关及上游 DNS 指向主路由。启用 IPv4 转发和 LAN 地址伪装，关闭 ICMP 重定向。只需给目标终端指定旁路由作为网关和 DNS。不要在同一局域网开启第二个 DHCP 服务，AdGuard Home 的 DHCP 也应保持关闭。升级保留旧配置时必须检查已有地址池、接口绑定和 DHCP 服务设置。
