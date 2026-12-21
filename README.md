@@ -63,3 +63,14 @@ Sidecar 使用第一张网卡 `eth0`。在隔离网络设置与现有 LAN 同网
 ## 内核分支
 
 推送和手动构建默认选择 x86/64 Snapshot，目标为 Linux 6.18.68。官方快照会滚动替换，若校验不通过，须先核实新 ImageBuilder 和对应的内核版本再更新锁定值。每周定时构建保留 25.12.7 稳定版。可用 `CHANNEL=stable bash build.sh` 单独构建稳定版。两条分支的内核模块不能混用。
+
+## Sidecar 网络中心
+
+在「服务 → 网络中心」查看。仅旁路由版内置，使用 LuCI 登录和权限检查。后台进程由 procd 管理，可通过 `/etc/init.d/eternity-center stop` 停止采样。
+
+- **网络质量**每 5 分钟检查网关、DNS、百度、example.com 和经 PassWall SOCKS5h 的 ChatGPT、Claude、Gemini、GitHub。只检查 HTTPS 响应，不验证账号或模型可用性。默认网络路径可能受透明代理规则影响。
+- **Guardian Pro** 按当前节点的站点采样计算分数，同时显示原 Guardian 的滚动评分、订阅排行和今日最佳。自动隔离默认关闭。启用后，同一备用节点连续 3 次失败会在自动切换时暂时跳过，复测通过后恢复。候选组全部失败时保留原有兜底行为。仅为已校验版本的 Guardian 引擎安装钩子，单独升级 Guardian 可能覆盖钩子。
+- **流量分析**读取 nlbwmon 周期统计和连接跟踪。约每 20 秒估算 IPv4 TCP 透明重定向增量，短连接、UDP 和计数器重置会导致漏计。单一出站与 Guardian 一致时按节点归集，目标地区按 chnroute 归类。DNS 排行复用同一浏览器的 AdGuard Home 登录，仅请求汇总统计。
+- **出口身份**只有手动确认才会向 ident.me、ipwho.is 和 whoami.akamai.net 查询，IP 归属查询会向服务商提供所查地址。网络类型按运营商名称推测。浏览器 WebRTC 测试单独调用 Google STUN。解析器和候选地址只供排查，不能单独判定泄漏。
+
+采样历史保存在内存目录 `/tmp/eternity-center`，重启清零。主机名、订阅、密钥和登录凭据不进入构建。使用 OpenWrt 的 Lua 5.1 和 luci.jsonc，在 `/usr/share/eternity-center` 目录下运行仓库的 `scripts/test-center.lua` 可离线验证估算、隔离和模拟出口数据。

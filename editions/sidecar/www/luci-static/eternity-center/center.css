@@ -1,0 +1,798 @@
+#ec {
+  --ec-bg: #f5f5f7;
+  --ec-bg-elev: #ffffff;
+  --ec-bg-soft: rgba(0, 0, 0, 0.035);
+  --ec-bg-hover: rgba(0, 0, 0, 0.055);
+  --ec-text: #1d1d1f;
+  --ec-text-2: #6e6e73;
+  --ec-mute: #86868b;
+  --ec-border: rgba(0, 0, 0, 0.08);
+  --ec-border-strong: rgba(0, 0, 0, 0.14);
+  --ec-accent: #0071e3;
+  --ec-accent-soft: rgba(0, 113, 227, 0.1);
+  --ec-ok: #248a3d;
+  --ec-ok-bg: rgba(36, 138, 61, 0.12);
+  --ec-bad: #d70015;
+  --ec-bad-bg: rgba(215, 0, 21, 0.1);
+  --ec-warn: #b25000;
+  --ec-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.02);
+  --ec-shadow: 0 1px 1px rgba(0, 0, 0, 0.03), 0 4px 12px rgba(0, 0, 0, 0.05),
+    0 12px 32px -8px rgba(0, 0, 0, 0.06);
+  --ec-radius: 16px;
+  --ec-radius-sm: 10px;
+  --ec-head: "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Helvetica Neue", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --ec-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    "Helvetica Neue", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --ec-mono: "SF Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+  --ec-space: 16px;
+  --ec-dur: 0.22s;
+  --ec-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  box-sizing: border-box;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: var(--ec-space);
+  font-family: var(--ec-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ec-text);
+  background: var(--ec-bg);
+  border-radius: 18px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
+  transition: background-color var(--ec-dur) var(--ec-ease),
+    color var(--ec-dur) var(--ec-ease);
+}
+
+#ec *,
+#ec *::before,
+#ec *::after {
+  box-sizing: border-box;
+}
+
+@media (prefers-color-scheme: dark) {
+  #ec {
+    --ec-bg: #161617;
+    --ec-bg-elev: #242426;
+    --ec-bg-soft: rgba(255, 255, 255, 0.055);
+    --ec-bg-hover: rgba(255, 255, 255, 0.09);
+    --ec-text: #f5f5f7;
+    --ec-text-2: #b8b8bd;
+    --ec-mute: #9a9aa0;
+    --ec-border: rgba(255, 255, 255, 0.09);
+    --ec-border-strong: rgba(255, 255, 255, 0.16);
+    --ec-accent: #4da3ff;
+    --ec-accent-soft: rgba(77, 163, 255, 0.16);
+    --ec-ok: #5ad87a;
+    --ec-ok-bg: rgba(90, 216, 122, 0.15);
+    --ec-bad: #ff6961;
+    --ec-bad-bg: rgba(255, 105, 97, 0.15);
+    --ec-warn: #ffb340;
+    --ec-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --ec-shadow: 0 1px 1px rgba(0, 0, 0, 0.25), 0 6px 16px rgba(0, 0, 0, 0.35),
+      0 16px 40px -12px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+}
+
+#ec h1,
+#ec h2,
+#ec h3 {
+  margin: 0;
+  font-family: var(--ec-head);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ec-text);
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+#ec h1 {
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 6px;
+}
+
+#ec h2 {
+  font-size: clamp(16px, 1.6vw, 19px);
+  margin-bottom: 10px;
+}
+
+#ec h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ec-text-2);
+  letter-spacing: 0;
+  margin-bottom: 8px;
+}
+
+#ec p {
+  margin: 0 0 10px;
+  color: var(--ec-text-2);
+}
+
+#ec a {
+  color: var(--ec-accent);
+  text-decoration: none;
+  transition: opacity var(--ec-dur) var(--ec-ease);
+}
+
+#ec a:hover {
+  opacity: 0.75;
+}
+
+#ec .ec-card {
+  position: relative;
+  background: var(--ec-bg-elev);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius);
+  padding: 20px;
+  box-shadow: var(--ec-shadow-sm);
+  min-width: 0;
+  transition: box-shadow var(--ec-dur) var(--ec-ease),
+    border-color var(--ec-dur) var(--ec-ease),
+    background-color var(--ec-dur) var(--ec-ease),
+    transform var(--ec-dur) var(--ec-ease);
+}
+
+@media (hover: hover) {
+  #ec .ec-card:hover {
+    border-color: var(--ec-border-strong);
+    box-shadow: var(--ec-shadow);
+  }
+}
+
+#ec .ec-card > h2:first-child,
+#ec .ec-card > h3:first-child {
+  margin-top: 0;
+}
+
+#ec .ec-card > :last-child {
+  margin-bottom: 0;
+}
+
+#ec .ec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--ec-space);
+  align-items: start;
+  margin-bottom: var(--ec-space);
+}
+
+#ec .ec-grid > .ec-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+#ec .ec-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+
+#ec .ec-row > :last-child {
+  margin-right: 0;
+}
+
+#ec .ec-row > h1,
+#ec .ec-row > h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+#ec .ec-row > .ec-btn,
+#ec .ec-row > button,
+#ec .ec-row > input,
+#ec .ec-row > select {
+  flex: 0 0 auto;
+}
+
+#ec .ec-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: var(--ec-space);
+  background: var(--ec-bg-soft);
+  border: 1px solid var(--ec-border);
+  border-radius: 12px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+#ec .ec-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+#ec .ec-tabs > button,
+#ec .ec-tabs > a,
+#ec .ec-tabs > .ec-btn,
+#ec .ec-tabs > li {
+  flex: 0 0 auto;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ec-text-2);
+  font-family: var(--ec-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--ec-dur) var(--ec-ease),
+    color var(--ec-dur) var(--ec-ease), box-shadow var(--ec-dur) var(--ec-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#ec .ec-tabs > button:hover,
+#ec .ec-tabs > a:hover,
+#ec .ec-tabs > .ec-btn:hover,
+#ec .ec-tabs > li:hover {
+  color: var(--ec-text);
+  opacity: 1;
+}
+
+#ec .ec-tabs > .ec-active,
+#ec .ec-tabs > button.ec-active,
+#ec .ec-tabs > button[aria-selected="true"],
+#ec .ec-tabs > a.ec-active {
+  background: var(--ec-bg-elev);
+  color: var(--ec-text);
+  font-weight: 600;
+  box-shadow: var(--ec-shadow-sm);
+}
+
+#ec .ec-active {
+  color: var(--ec-accent);
+}
+
+#ec .ec-mute {
+  color: var(--ec-mute);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+#ec .ec-big {
+  display: block;
+  font-family: var(--ec-head);
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ec-text);
+  font-variant-numeric: tabular-nums;
+  margin: 2px 0 4px;
+  word-break: break-word;
+}
+
+#ec .ec-big small,
+#ec .ec-big .ec-mute {
+  font-size: 0.42em;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin-left: 4px;
+  color: var(--ec-mute);
+}
+
+#ec .ec-ok {
+  color: var(--ec-ok);
+}
+
+#ec .ec-bad {
+  color: var(--ec-bad);
+}
+
+#ec .ec-big.ec-ok {
+  color: var(--ec-ok);
+}
+
+#ec .ec-big.ec-bad {
+  color: var(--ec-bad);
+}
+
+#ec :is(.ec-ok, .ec-bad):not(.ec-big):not(.ec-btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+#ec .ec-ok:not(.ec-big):not(.ec-btn) {
+  background: var(--ec-ok-bg);
+}
+
+#ec .ec-bad:not(.ec-big):not(.ec-btn) {
+  background: var(--ec-bad-bg);
+}
+
+#ec :is(.ec-ok, .ec-bad):not(.ec-big):not(.ec-btn)::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+
+#ec button,
+#ec .ec-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 16px;
+  border: 1px solid var(--ec-border-strong);
+  border-radius: 10px;
+  background: var(--ec-bg-elev);
+  color: var(--ec-text);
+  font-family: var(--ec-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--ec-shadow-sm);
+  transition: background-color var(--ec-dur) var(--ec-ease),
+    border-color var(--ec-dur) var(--ec-ease),
+    color var(--ec-dur) var(--ec-ease),
+    box-shadow var(--ec-dur) var(--ec-ease),
+    transform 0.12s var(--ec-ease), opacity var(--ec-dur) var(--ec-ease);
+}
+
+#ec button:hover,
+#ec .ec-btn:hover {
+  background: var(--ec-bg-hover);
+  border-color: var(--ec-border-strong);
+  opacity: 1;
+}
+
+#ec button:active,
+#ec .ec-btn:active {
+  transform: scale(0.97);
+}
+
+#ec button:focus-visible,
+#ec .ec-btn:focus-visible,
+#ec a:focus-visible,
+#ec input:focus-visible,
+#ec select:focus-visible {
+  outline: 2px solid var(--ec-accent);
+  outline-offset: 2px;
+}
+
+#ec button:disabled,
+#ec .ec-btn:disabled,
+#ec .ec-btn[disabled],
+#ec button[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+#ec button.ec-active,
+#ec .ec-btn.ec-active,
+#ec button[aria-pressed="true"] {
+  background: var(--ec-accent);
+  border-color: var(--ec-accent);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(0, 113, 227, 0.3),
+    0 4px 12px -2px rgba(0, 113, 227, 0.35);
+}
+
+#ec button.ec-active:hover,
+#ec .ec-btn.ec-active:hover,
+#ec button[aria-pressed="true"]:hover {
+  background: var(--ec-accent);
+  filter: brightness(1.08);
+}
+
+#ec .ec-tabs > .ec-active,
+#ec .ec-tabs > button.ec-active,
+#ec .ec-tabs > a.ec-active {
+  background: var(--ec-bg-elev);
+  border-color: transparent;
+  color: var(--ec-text);
+  box-shadow: var(--ec-shadow-sm);
+}
+
+#ec button.ec-ok,
+#ec .ec-btn.ec-ok {
+  color: var(--ec-ok);
+  border-color: color-mix(in srgb, var(--ec-ok) 35%, transparent);
+  background: var(--ec-ok-bg);
+}
+
+#ec button.ec-bad,
+#ec .ec-btn.ec-bad {
+  color: var(--ec-bad);
+  border-color: color-mix(in srgb, var(--ec-bad) 35%, transparent);
+  background: var(--ec-bad-bg);
+}
+
+#ec input,
+#ec select,
+#ec textarea {
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid var(--ec-border-strong);
+  border-radius: 10px;
+  background: var(--ec-bg-elev);
+  color: var(--ec-text);
+  font-family: var(--ec-body);
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 100%;
+  transition: border-color var(--ec-dur) var(--ec-ease),
+    box-shadow var(--ec-dur) var(--ec-ease),
+    background-color var(--ec-dur) var(--ec-ease);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#ec input::placeholder,
+#ec textarea::placeholder {
+  color: var(--ec-mute);
+}
+
+#ec input:hover,
+#ec select:hover,
+#ec textarea:hover {
+  border-color: var(--ec-border-strong);
+}
+
+#ec input:focus,
+#ec select:focus,
+#ec textarea:focus {
+  border-color: var(--ec-accent);
+  box-shadow: 0 0 0 3px var(--ec-accent-soft);
+  outline: none;
+}
+
+#ec input[type="checkbox"],
+#ec input[type="radio"] {
+  min-height: 0;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 5px;
+  accent-color: var(--ec-accent);
+  -webkit-appearance: auto;
+  appearance: auto;
+  cursor: pointer;
+}
+
+#ec select {
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2386868b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  cursor: pointer;
+}
+
+#ec .ec-table-wrap,
+#ec .ec-card:has(> table),
+#ec .ec-card > table {
+  max-width: 100%;
+}
+
+#ec table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  color: var(--ec-text);
+  background: transparent;
+}
+
+#ec .ec-card > table,
+#ec table.ec-table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ec-border-strong) transparent;
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-sm);
+}
+
+#ec .ec-card:has(> table) {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ec-border-strong) transparent;
+}
+
+#ec table::-webkit-scrollbar,
+#ec .ec-card:has(> table)::-webkit-scrollbar {
+  height: 8px;
+}
+
+#ec table::-webkit-scrollbar-thumb,
+#ec .ec-card:has(> table)::-webkit-scrollbar-thumb {
+  background: var(--ec-border-strong);
+  border-radius: 99px;
+}
+
+#ec table::-webkit-scrollbar-track,
+#ec .ec-card:has(> table)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#ec th,
+#ec td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--ec-border);
+  line-height: 1.45;
+}
+
+#ec thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--ec-bg-soft);
+  color: var(--ec-text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+}
+
+#ec tbody tr {
+  transition: background-color 0.15s var(--ec-ease);
+}
+
+#ec tbody tr:hover {
+  background: var(--ec-bg-soft);
+}
+
+#ec tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+#ec td:first-child,
+#ec th:first-child {
+  padding-left: 16px;
+}
+
+#ec td:last-child,
+#ec th:last-child {
+  padding-right: 16px;
+}
+
+#ec table td.ec-big {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+#ec table td .ec-ok,
+#ec table td .ec-bad {
+  vertical-align: middle;
+}
+
+#ec svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+#ec .ec-card > svg {
+  width: 100%;
+  margin: 4px 0 10px;
+}
+
+#ec svg text {
+  font-family: var(--ec-body);
+  fill: var(--ec-mute);
+  font-size: 11px;
+}
+
+#ec svg line,
+#ec svg path.ec-grid-line {
+  stroke: var(--ec-border);
+  stroke-width: 1;
+}
+
+#ec svg path.ec-line,
+#ec svg polyline.ec-line {
+  fill: none;
+  stroke: var(--ec-accent);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 3px 6px rgba(0, 113, 227, 0.22));
+}
+
+#ec svg path.ec-area {
+  fill: var(--ec-accent);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+#ec svg circle.ec-point {
+  fill: var(--ec-bg-elev);
+  stroke: var(--ec-accent);
+  stroke-width: 2.25;
+}
+
+#ec svg rect.ec-bar {
+  fill: var(--ec-accent);
+  rx: 3;
+  transition: opacity var(--ec-dur) var(--ec-ease);
+}
+
+#ec svg rect.ec-bar:hover {
+  opacity: 0.75;
+}
+
+#ec svg .ec-ok {
+  fill: var(--ec-ok);
+  stroke: var(--ec-ok);
+}
+
+#ec svg .ec-bad {
+  fill: var(--ec-bad);
+  stroke: var(--ec-bad);
+}
+
+#ec hr {
+  border: 0;
+  height: 1px;
+  background: var(--ec-border);
+  margin: 16px 0;
+}
+
+#ec ::selection {
+  background: var(--ec-accent-soft);
+  color: var(--ec-text);
+}
+
+#ec .ec-card :is(h1, h2, h3, .ec-big) + .ec-mute {
+  display: block;
+  margin-top: -2px;
+  margin-bottom: 10px;
+}
+
+#ec :is(.ec-card, .ec-grid, .ec-row) > * {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  #ec {
+    --ec-space: 12px;
+    padding: 12px;
+    border-radius: 0;
+    font-size: 14px;
+  }
+
+  #ec .ec-card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  #ec .ec-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  #ec .ec-row {
+    gap: 8px;
+  }
+
+  #ec .ec-row > .ec-btn,
+  #ec .ec-row > button {
+    flex: 1 1 auto;
+  }
+
+  #ec .ec-tabs {
+    margin-left: -12px;
+    margin-right: -12px;
+    padding-left: 12px;
+    padding-right: 12px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  #ec button,
+  #ec .ec-btn,
+  #ec input,
+  #ec select {
+    min-height: 40px;
+    font-size: 15px;
+  }
+
+  #ec input,
+  #ec select {
+    font-size: 16px;
+  }
+
+  #ec th,
+  #ec td {
+    padding: 10px 12px;
+  }
+
+  #ec thead th {
+    font-size: 11px;
+  }
+
+  #ec .ec-big {
+    font-size: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ec,
+  #ec *,
+  #ec *::before,
+  #ec *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  #ec {
+    --ec-border: rgba(0, 0, 0, 0.3);
+    --ec-border-strong: rgba(0, 0, 0, 0.5);
+    --ec-text-2: #3d3d42;
+    --ec-mute: #4a4a4f;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    #ec {
+      --ec-border: rgba(255, 255, 255, 0.35);
+      --ec-border-strong: rgba(255, 255, 255, 0.55);
+      --ec-text-2: #e5e5ea;
+      --ec-mute: #cfcfd4;
+    }
+  }
+}
+#ec .ec-header {display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#ec .ec-header h1 {margin:0;font-size:25px;color:var(--ec-text)}
+#ec .ec-body {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
+#ec .ec-overview {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#ec .ec-card {overflow:auto;min-width:0;margin:0}
+#ec button.ec-point {padding:16px;display:grid;text-align:left;gap:10px;cursor:pointer;color:var(--ec-text);background:var(--ec-bg-elev);border:1px solid var(--ec-border);height:auto;white-space:normal}
+#ec button.ec-selected {border-color:var(--ec-accent);box-shadow:inset 0 0 0 1px var(--ec-accent)}
+#ec .ec-chart {width:100%;display:block;max-height:270px}
+#ec .ec-mini svg {height:46px}
+#ec .ec-node strong {overflow-wrap:anywhere}
+#ec .ec-bar {height:5px;background:var(--ec-bg-soft);margin:3px 0 12px}
+#ec .ec-bar span {display:block;height:100%;background:var(--ec-accent)}
+#ec .ec-tabs {display:flex;overflow-x:auto;flex-wrap:wrap}
+#ec .ec-tabs .ec-active {color:white;background:var(--ec-accent)}
+#ec .ec-card table {min-width:340px}
+#ec .ec-card table th {white-space:nowrap}
+@media(max-width:900px){#ec .ec-overview{grid-template-columns:repeat(2,minmax(0,1fr))}#ec button.ec-point{padding:10px}#ec .ec-big{font-size:20px}#ec .ec-tabs .ec-btn{padding:7px;font-size:13px;flex:1 0 40%}}
